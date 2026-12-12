@@ -1,0 +1,57 @@
+[
+  {
+    "call_id": "a001",
+    "call_status": "ended",
+    "call_analysis": {
+      "call_successful": true,
+      "custom_analysis_data": {
+        "slotparity_outcome": "booked",
+        "slotparity_promised_at": "2027-01-05T09:00:00-05:00"
+      }
+    }
+  },
+  {
+    "call_id": "a002",
+    "call_status": "ended",
+    "call_analysis": {
+      "call_successful": true,
+      "custom_analysis_data": {
+        "slotparity_outcome": "booked",
+        "slotparity_promised_at": "2027-01-05T15:00:00Z"
+      }
+    }
+  },
+  {
+    "call_id": "a003",
+    "call_status": "ended",
+    "call_analysis": {
+      "call_successful": true,
+      "custom_analysis_data": {
+        "slotparity_outcome": "booked",
+        "slotparity_promised_at": "2027-01-05T16:00:00Z"
+      }
+    }
+  },
+  {
+    "call_id": "a004",
+    "call_status": "ended",
+    "call_analysis": {
+      "call_successful": true,
+      "custom_analysis_data": {
+        "slotparity_outcome": "booked",
+        "slotparity_promised_at": "2027-01-05T17:00:00Z"
+      }
+    }
+  },
+  {
+    "call_id": "a005",
+    "call_status": "ended",
+    "call_analysis": {
+      "call_successful": true,
+      "custom_analysis_data": {
+        "slotparity_outcome": "not_booked",
+        "slotparity_promised_at": ""
+      }
+    }
+  }
+]

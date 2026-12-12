@@ -1,0 +1,53 @@
+{
+  "kind": "calendar#events",
+  "items": [
+    {
+      "id": "e0001",
+      "status": "confirmed",
+      "extendedProperties": {
+        "private": {
+          "call_id": "a001"
+        }
+      },
+      "start": {
+        "dateTime": "2027-01-05T14:00:00Z"
+      }
+    },
+    {
+      "id": "e0005",
+      "status": "confirmed",
+      "extendedProperties": {
+        "private": {
+          "call_id": "a002"
+        }
+      },
+      "start": {
+        "dateTime": "2027-01-05T15:00:00Z"
+      }
+    },
+    {
+      "id": "e0002",
+      "status": "confirmed",
+      "extendedProperties": {
+        "private": {
+          "call_id": "a003"
+        }
+      },
+      "start": {
+        "dateTime": "2027-01-05T16:00:00Z"
+      }
+    },
+    {
+      "id": "e0004",
+      "status": "confirmed",
+      "extendedProperties": {
+        "private": {
+          "call_id": "a004"
+        }
+      },
+      "start": {
+        "dateTime": "2027-01-05T17:00:00Z"
+      }
+    }
+  ]
+}

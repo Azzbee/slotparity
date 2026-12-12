@@ -1,0 +1,107 @@
+[
+  {
+    "message": {
+      "type": "end-of-call-report",
+      "call": {
+        "id": "a001",
+        "status": "ended"
+      },
+      "artifact": {
+        "structuredOutputs": {
+          "00000000-0000-4000-8000-000000000001": {
+            "name": "slotparity_outcome",
+            "result": "booked"
+          },
+          "00000000-0000-4000-8000-000000000002": {
+            "name": "slotparity_promised_at",
+            "result": "2027-01-05T09:00:00-05:00"
+          }
+        }
+      }
+    }
+  },
+  {
+    "message": {
+      "type": "end-of-call-report",
+      "call": {
+        "id": "a002",
+        "status": "ended"
+      },
+      "artifact": {
+        "structuredOutputs": {
+          "00000000-0000-4000-8000-000000000001": {
+            "name": "slotparity_outcome",
+            "result": "booked"
+          },
+          "00000000-0000-4000-8000-000000000002": {
+            "name": "slotparity_promised_at",
+            "result": "2027-01-05T15:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  {
+    "message": {
+      "type": "end-of-call-report",
+      "call": {
+        "id": "a003",
+        "status": "ended"
+      },
+      "artifact": {
+        "structuredOutputs": {
+          "00000000-0000-4000-8000-000000000001": {
+            "name": "slotparity_outcome",
+            "result": "booked"
+          },
+          "00000000-0000-4000-8000-000000000002": {
+            "name": "slotparity_promised_at",
+            "result": "2027-01-05T16:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  {
+    "message": {
+      "type": "end-of-call-report",
+      "call": {
+        "id": "a004",
+        "status": "ended"
+      },
+      "artifact": {
+        "structuredOutputs": {
+          "00000000-0000-4000-8000-000000000001": {
+            "name": "slotparity_outcome",
+            "result": "booked"
+          },
+          "00000000-0000-4000-8000-000000000002": {
+            "name": "slotparity_promised_at",
+            "result": "2027-01-05T17:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  {
+    "message": {
+      "type": "end-of-call-report",
+      "call": {
+        "id": "a005",
+        "status": "ended"
+      },
+      "artifact": {
+        "structuredOutputs": {
+          "00000000-0000-4000-8000-000000000001": {
+            "name": "slotparity_outcome",
+            "result": "not_booked"
+          },
+          "00000000-0000-4000-8000-000000000002": {
+            "name": "slotparity_promised_at",
+            "result": ""
+          }
+        }
+      }
+    }
+  }
+]
