@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="en">
+<!--
+SlotParity evaluation and internal use terms
+Copyright 2026 Adam Zeraiki.
+
+You may download and run this software and use the included synthetic test data for your own or your organisation's internal evaluation and quality assurance, including on commercial projects. Keep this notice with your copies. Other rights are reserved, subject to applicable law and the permissions required by the hosting platform.
+
+The software and examples are provided as is, without warranties to the extent permitted by law. Check the original records before acting on any finding. This software makes no external changes. Paid services require a separate written agreement.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gcuOuzaJzLnry1XhdynDrUzKiCKOPp0naAykmx6sKZE='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Check AI receptionist bookings against calendar exports locally. Spot missing visits, duplicates and incorrect times. Includes 40 synthetic test cases.">
+<title>SlotParity | Check voice bookings against the calendar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151e2f'/%3E%3Cpath stroke='white' stroke-width='4' stroke-linecap='round' d='M8 12v8M16 7v18'/%3E%3Cpath stroke='%23ff6439' stroke-width='4' stroke-linecap='round' d='M24 10v12'/%3E%3C/svg%3E">
+<style>* {
+  box-sizing: border-box;
+}
+html {
+  font-size: 16px;
+  scroll-padding-top: 1.75rem;
+  color-scheme: light;
+}
+:root {
+  --ink: #151e2f;
+  --mute: #526070;
+  --line: #dce1e7;
+  --fog: #f5f7fa;
+  --red: #c7370b;
+  --flare: #ed4b1f;
+  --light: #fff1ea;
+  --green: #00694a;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.53;
+  letter-spacing: -0.012em;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] {
+  display: none !important;
+}
+.icons {
+  width: 0;
+  height: 0;
+  position: absolute;
+  overflow: hidden;
+}
+p,
+h1,
+h2,
+h3 {
+  margin: 0;
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.047em;
+}
+h1 {
+  font-size: clamp(3.2rem, 5.22vw, 4.9rem);
+  line-height: 1;
+  letter-spacing: -0.068em;
+  margin: 1.45rem 0 1.65rem;
+  white-space: nowrap;
+}
+em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.063em;
+  font-size: 1.08em;
+  color: var(--red);
+}
+h2 {
+  font-size: clamp(2rem, 3.55vw, 3rem);
+  margin: 0.95rem 0 0.2rem;
+}
+h3 {
+  font-size: 1.45rem;
+  letter-spacing: -0.033em;
+  line-height: 1.21;
+}
+button,
+input,
+select,
+textarea,
+.btn {
+  font: inherit;
+  letter-spacing: inherit;
+}
+button,
+.btn,
+input[type="file"],
+select,
+summary {
+  cursor: pointer;
+}
+button,
+.btn,
+select,
+textarea {
+  border-radius: 8px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+button,
+.btn {
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 550;
+  min-height: 48px;
+  line-height: 1.3;
+  padding: 0.7rem 1.18rem;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    border 0.16s ease;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+select {
+  max-width: 100%;
+  border: 1px solid #bec7d0;
+  background: #fff;
+  color: var(--ink);
+  min-height: 44px;
+  padding: 0.65rem 2.15rem 0.65rem 0.8rem;
+  text-overflow: ellipsis;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-size: 6px 6px;
+  background-position:
+    calc(100% - 19px) 51%,
+    calc(100% - 13px) 51%;
+  background-repeat: no-repeat;
+}
+a:hover,
+.text:hover,
+nav a:hover {
+  color: var(--red);
+}
+.main {
+  background: var(--ink);
+  color: #fff;
+}
+.main:hover {
+  background: #324259;
+  color: #fff;
+}
+.outline {
+  border-color: #c3cbd2;
+  background: #fff;
+}
+.outline:enabled:hover,
+.outline.btn:hover {
+  border-color: var(--ink);
+  background: var(--fog);
+  color: var(--ink);
+}
+.small {
+  min-height: 42px;
+  font-size: 0.925rem;
+  padding: 0.57rem 0.91rem;
+}
+.text {
+  min-height: 38px;
+  padding: 0.25rem 0;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  font-size: 0.93rem;
+  font-weight: 500;
+  line-height: 1.42;
+}
+.skip {
+  position: absolute;
+  top: -200px;
+  left: 1rem;
+  padding: 0.8rem;
+  background: white;
+}
+.skip:focus {
+  top: 0;
+  z-index: 5;
+}
+:focus-visible,
+.drop:focus-within {
+  outline: 3px solid #2878c6;
+  outline-offset: 3px;
+}
+.wrap {
+  width: min(1160px, 89%);
+  margin: 0 auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+.brand,
+nav,
+.between,
+.actions,
+.lineIcon,
+.fine,
+.section-head,
+.runline,
+.result-filter,
+#nextStep {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.bar,
+.between,
+.section-head,
+.runline,
+.result-filter {
+  justify-content: space-between;
+}
+.bar {
+  min-height: 82px;
+}
+.bar a {
+  text-decoration: none;
+}
+.brand {
+  gap: 0.65rem;
+  font-size: 1.43rem;
+  font-weight: 680;
+  letter-spacing: -0.059em;
+}
+.brand svg {
+  stroke: none;
+  width: 33px;
+  height: 33px;
+}
+.brand:hover {
+  color: var(--ink);
+}
+nav {
+  gap: 2.3rem;
+  font-size: 0.96rem;
+  color: #364250;
+}
+nav a {
+  font-weight: 500;
+}
+.actions {
+  gap: 0.78rem;
+  flex-wrap: wrap;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.03fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding: clamp(3.55rem, 6.6vw, 6.35rem) 0;
+}
+.over,
+.tiny,
+#eventBadge,
+#expect {
+  font-family: var(--mono);
+  letter-spacing: 0.065em;
+  font-weight: 550;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.over {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.52rem;
+  color: var(--red);
+}
+.over:before {
+  content: "";
+  width: 20px;
+  height: 2px;
+  background: var(--flare);
+}
+.tiny {
+  color: var(--mute);
+}
+.pitch > p:not(.fine),
+.intro {
+  color: var(--mute);
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+.pitch > p:not(.fine) {
+  max-width: 28rem;
+}
+.pitch .actions {
+  margin: 2rem 0 1.1rem;
+}
+.fine {
+  color: var(--mute);
+  gap: 0.45rem;
+  font-size: 0.91rem;
+  line-height: 1.42;
+}
+.fine svg {
+  width: 16px;
+  height: 16px;
+}
+.demo {
+  background:
+    radial-gradient(#d5dbe3 0.8px, transparent 1px) 0 0/14px 14px,
+    #f3f5f8;
+  border-radius: 20px;
+  border: 1px solid #dfe4ea;
+  min-width: 0;
+  padding: 1.65rem 2rem 1.4rem;
+}
+.demo > .between {
+  margin-bottom: 1rem;
+}
+.demo .tiny {
+  background: #f3f5f8;
+  padding: 0.15rem;
+}
+.trace,
+.ledger {
+  background: white;
+  border: 1px solid #d5dce5;
+  box-shadow:
+    0 2px 3px #16284508,
+    0 6px 14px #16284505;
+  border-radius: 12px;
+  padding: 1.1rem 1.3rem;
+}
+.lineIcon {
+  gap: 0.55rem;
+  font-weight: 550;
+  font-size: 0.95rem;
+}
+.trace .lineIcon svg {
+  color: var(--flare);
+}
+.sub {
+  font-size: 0.8rem;
+  color: var(--mute);
+  font-family: var(--mono);
+}
+#audio {
+  display: block;
+  width: 100%;
+  height: 47px;
+  margin: 0.7rem 0;
+  stroke: none;
+  fill: var(--flare);
+}
+.quote {
+  font-size: 1.2rem;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.stitch {
+  height: 27px;
+  border-left: 2px dashed #9aa8b7;
+  margin-left: 2rem;
+}
+.ledger .lineIcon {
+  flex-wrap: wrap;
+}
+#eventBadge,
+#expect {
+  margin-left: auto;
+  background: #ffede5;
+  padding: 0.22rem 0.47rem;
+  border-radius: 4px;
+  letter-spacing: 0;
+  color: #a52e0a;
+}
+#eventBadge.good,
+#expect.good {
+  color: var(--green);
+  background: #ddf7e9;
+}
+.slot {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.95rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--mute);
+}
+#blocks {
+  display: flex;
+  gap: 0.38rem;
+}
+#blocks span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0.35rem 0.25rem;
+  background: #fff5ee;
+  color: #912b0c;
+  border-radius: 5px;
+  border-left: 3px solid var(--flare);
+  font:
+    500 0.9rem/1.26 "Helvetica Neue",
+    Arial,
+    sans-serif;
+  text-align: center;
+}
+#blocks .missing {
+  background: repeating-linear-gradient(130deg, #fff 0 5px, #ffe9dd 5px 6px);
+  border: 1px dashed #d96440;
+}
+#blocks .matched {
+  color: var(--green);
+  background: #e8f8ef;
+  border-color: #02835c;
+}
+.switch {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.17rem;
+  margin-top: 1.35rem;
+  padding: 0.24rem;
+  border-radius: 0.65rem;
+  background: #e6ebf0;
+}
+.switch button {
+  min-height: 36px;
+  border-radius: 0.45rem;
+  font-size: 0.865rem;
+  color: #4a586b;
+  flex: 1;
+  padding: 0.35rem 0.25rem;
+  white-space: nowrap;
+}
+.switch [aria-pressed="true"] {
+  box-shadow: 0 1px 5px #0e25451e;
+  background: #fff;
+  color: var(--ink);
+}
+.switch button:hover {
+  color: var(--red);
+}
+.area {
+  border-block: 1px solid var(--line);
+  background: #f7f9fb;
+}
+.area > .wrap,
+.section {
+  padding: 4.7rem 0;
+}
+.section-head {
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.intro {
+  max-width: 45rem;
+  margin-top: 0.85rem;
+  font-size: 1.075rem;
+}
+.inputs,
+.kitbox,
+.plans {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.3rem;
+  margin: 2.1rem 0 1rem;
+}
+.inputSet {
+  min-width: 0;
+}
+.inputSet button {
+  color: var(--mute);
+}
+.inputSet button:hover {
+  color: var(--red);
+}
+.drop {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 116px;
+  padding: 1rem 1.4rem;
+  background: #fff;
+  border: 1.5px dashed #9aa8b8;
+  border-radius: 0.8rem;
+  cursor: pointer;
+}
+.drop.drag,
+.drop:hover,
+.drop.chosen {
+  border-color: var(--ink);
+  background: #f1f5fa;
+}
+.drop.chosen {
+  border-style: solid;
+}
+.drop input {
+  position: absolute;
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  opacity: 0;
+}
+.drop > svg {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.5;
+}
+.drop strong,
+.drop small {
+  display: block;
+}
+.drop strong {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.drop small,
+.limits,
+.summaryNote,
+#nextStep span,
+.notice,
+.notes,
+.terms {
+  font-size: 0.915rem;
+  color: var(--mute);
+}
+.drop small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.browse {
+  background: white;
+  color: var(--ink);
+  font-size: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 0.37rem 0.65rem;
+  font-weight: 500;
+}
+.runline {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1.4rem;
+}
+.runline .actions {
+  gap: 1.4rem;
+}
+.limits {
+  text-align: right;
+}
+#error {
+  border-left: 3px solid var(--flare);
+  background: var(--light);
+  color: #912b0c;
+  padding: 1rem 1.15rem;
+  margin-top: 1.5rem;
+}
+#report {
+  margin-top: 3rem;
+  padding: 2rem 2.2rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #fff;
+  outline: 0;
+}
+#report h2 {
+  font-size: 2rem;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.2rem;
+  padding: 1.4rem 0 0.8rem;
+}
+.summary span,
+.summary strong {
+  display: block;
+}
+.summary span {
+  font-size: 0.93rem;
+  color: var(--mute);
+}
+.summary strong {
+  font-size: 2rem;
+  font-weight: 550;
+  letter-spacing: -0.05em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.summary .flag {
+  color: var(--red);
+}
+.result-filter {
+  margin: 1.7rem 0 1rem;
+  font-size: 0.92rem;
+  color: var(--mute);
+  flex-wrap: wrap;
+}
+.result-filter select {
+  margin-left: 5px;
+  max-width: 225px;
+}
+.reviewhdr,
+.review {
+  display: grid;
+  grid-template-columns: 10% 12% 15% 1fr;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding: 0.9rem 0.65rem;
+}
+.reviewhdr {
+  color: var(--mute);
+  font-size: 0.88rem;
+  font-weight: 550;
+  border-top: 1px solid var(--line);
+  background: var(--fog);
+}
+.review {
+  font-size: 0.96rem;
+}
+.review > * {
+  overflow-wrap: anywhere;
+}
+.review span:nth-child(-n + 2) {
+  font: 0.85rem/1.4 var(--mono);
+}
+.review strong {
+  color: var(--red);
+  font-weight: 550;
+}
+.review p small {
+  display: block;
+  color: var(--mute);
+  margin-top: 0.22rem;
+  font-size: 0.9rem;
+}
+.empty {
+  padding: 1.4rem 0.4rem;
+  color: var(--mute);
+}
+#pager {
+  padding-top: 1.25rem;
+  font-size: 0.94rem;
+}
+#breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.3rem;
+  font-size: 0.91rem;
+  padding: 1.55rem 0 1rem;
+}
+.notes {
+  max-width: 53rem;
+}
+.notes b {
+  color: var(--ink);
+}
+#nextStep {
+  margin-top: 1.2rem;
+}
+.kitbox {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  margin-bottom: 0;
+}
+.caseList,
+.caseView {
+  padding: 2rem 2.25rem;
+}
+.caseList label,
+dialog label {
+  font-size: 0.9rem;
+  font-weight: 550;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.caseList select,
+dialog select {
+  width: 100%;
+}
+.caseList .tiny {
+  color: var(--red);
+  margin: 1.7rem 0 0.35rem;
+  text-transform: uppercase;
+}
+.caseList h3 {
+  margin-bottom: 0.75rem;
+}
+.caseList .actions {
+  margin-top: 1.5rem;
+  gap: 1.2rem;
+}
+.caseView {
+  background: #182338;
+  color: white;
+}
+.caseView .tiny {
+  color: #c7d1e2;
+}
+.caseView p {
+  margin: 1.3rem 0 1rem;
+}
+.caseView b {
+  color: #bdcadb;
+  font-weight: 500;
+  font-size: 0.91rem;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0.35rem 0 0.85rem;
+  background: #eff2f5;
+  border-radius: 6px;
+  padding: 0.92rem;
+  font: 0.83rem/1.6 var(--mono);
+  letter-spacing: -0.03em;
+}
+.caseView pre {
+  background: #0d1627;
+  color: #e4edf7;
+  margin-bottom: 0.85rem;
+  max-height: 10rem;
+  overflow: auto;
+}
+.dark {
+  color: white;
+  background: #101a2b;
+}
+.dark .over {
+  color: #ff9878;
+}
+.dark .intro,
+.dark .terms,
+.plans p,
+.plans span {
+  color: #c6cfdb;
+}
+.plans {
+  gap: 4rem;
+  margin-bottom: 2rem;
+}
+.plans > div {
+  border-top: 1px solid #465063;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.6rem;
+  padding-top: 1.6rem;
+}
+.plans h3,
+.plans p {
+  width: 100%;
+}
+.plans strong {
+  font-weight: 500;
+  font-size: 2.35rem;
+  letter-spacing: -0.05em;
+  margin: 0.55rem 0;
+}
+.plans p {
+  line-height: 1.56;
+  margin-bottom: 1.35rem;
+  max-width: 30rem;
+}
+.plans .inverted {
+  align-self: flex-end;
+  margin-top: auto;
+}
+.inverted {
+  background: white;
+  color: var(--ink);
+}
+.inverted:hover {
+  background: var(--light);
+  color: var(--red);
+}
+.terms {
+  max-width: 50rem;
+}
+footer {
+  padding: 1.9rem 0;
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+}
+footer .actions {
+  gap: 1.4rem;
+}
+dialog {
+  border: none;
+  border-radius: 1rem;
+  box-shadow: 0 20px 70px #080f202e;
+  padding: 1.75rem 2rem 2rem;
+  width: min(560px, 94%);
+  max-height: 90dvh;
+  overflow: auto;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #0b152a80;
+  backdrop-filter: blur(4px);
+}
+dialog .close {
+  min-height: 36px;
+  padding: 6px;
+  border: 1px solid var(--line);
+}
+dialog h2 {
+  font-size: 1.95rem;
+  margin: 0.75rem 0 1rem;
+}
+dialog p {
+  margin: 0.75rem 0 1.2rem;
+  color: var(--mute);
+}
+dialog p:last-child {
+  margin-bottom: 0;
+}
+dialog select {
+  margin-bottom: 1rem;
+}
+dialog .actions {
+  margin: 1rem 0;
+}
+dialog a {
+  font-weight: 500;
+}
+textarea {
+  width: 100%;
+  height: 135px;
+  padding: 0.7rem;
+  border: 1px solid #bac4d0;
+  resize: vertical;
+}
+@media (max-width: 980px) {
+  .hero {
+    gap: 3.5%;
+  }
+  .demo {
+    padding: 1.3rem;
+  }
+  .trace,
+  .ledger {
+    padding: 0.95rem;
+  }
+  .pitch > p:not(.fine) {
+    font-size: 1.055rem;
+  }
+  h1 {
+    font-size: 5.25vw;
+  }
+  .drop {
+    padding: 0.85rem;
+    gap: 0.7rem;
+  }
+  .wrap {
+    width: 91%;
+  }
+  .switch button {
+    font-size: 0.815rem;
+  }
+  .quote {
+    font-size: 1rem;
+  }
+  .caseList,
+  .caseView {
+    padding: 1.5rem;
+  }
+  .plans {
+    gap: 2rem;
+  }
+}
+@media (max-width: 790px) {
+  nav {
+    display: none;
+  }
+  .bar {
+    min-height: 68px;
+  }
+  .wrap {
+    width: min(90%, 620px);
+  }
+  .hero,
+  .inputs,
+  .plans,
+  .kitbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    gap: 2.5rem;
+    padding: 3.3rem 0 3rem;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 10vw, 4.7rem);
+    margin: 1.12rem 0 1.2rem;
+  }
+  .pitch .actions {
+    margin-top: 1.5rem;
+  }
+  .demo {
+    padding: 1.5rem;
+  }
+  .inputs {
+    gap: 0.8rem;
+  }
+  .limits {
+    text-align: left;
+  }
+  .area > .wrap,
+  .section {
+    padding: 3rem 0;
+  }
+  .section-head {
+    gap: 0.75rem;
+  }
+  .drop {
+    padding: 1rem;
+    min-height: 94px;
+  }
+  .section-head > .text {
+    min-height: 30px;
+  }
+  .plans {
+    gap: 2rem;
+  }
+  .reviewhdr {
+    display: none;
+  }
+  .review {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+    padding: 0.94rem 0;
+  }
+  .review span:first-child:before {
+    content: "Call ";
+  }
+  .review span:nth-child(2):before {
+    content: "Events ";
+  }
+  .review strong,
+  .review p {
+    grid-column: span 2;
+  }
+  .review p small {
+    margin-top: 0.3rem;
+  }
+  .summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem 1rem;
+  }
+  .summary strong {
+    font-size: 1.75rem;
+  }
+  #report {
+    padding: 1.2rem;
+    margin-top: 2rem;
+  }
+  .kitbox {
+    margin-top: 1.5rem;
+  }
+  .plans p {
+    max-width: unset;
+  }
+  #nextStep {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 490px) {
+  .bar .small {
+    font-size: 0.85rem;
+    min-height: 38px;
+    padding: 0.5rem 0.7rem;
+  }
+  .brand {
+    font-size: 1.22rem;
+    gap: 0.5rem;
+  }
+  .brand svg {
+    width: 29px;
+    height: 29px;
+  }
+  .hero {
+    padding-top: 2.85rem;
+  }
+  .demo {
+    padding: 0.92rem;
+  }
+  .trace,
+  .ledger {
+    padding: 0.86rem;
+  }
+  .trace > .between {
+    gap: 0.5rem;
+  }
+  .quote {
+    font-size: 0.98rem;
+  }
+  .lineIcon {
+    font-size: 0.88rem;
+  }
+  .sub,
+  .tiny,
+  .over {
+    font-size: 0.75rem;
+  }
+  .switch {
+    gap: 0;
+    margin-top: 1rem;
+  }
+  .switch button {
+    white-space: normal;
+    min-height: 40px;
+    font-size: 0.79rem;
+    letter-spacing: -0.03em;
+  }
+  .slot {
+    gap: 0.5rem;
+  }
+  .btn,
+  button {
+    padding: 0.68rem 0.83rem;
+    font-size: 0.9375rem;
+  }
+  .fine,
+  .limits {
+    font-size: 0.865rem;
+  }
+  .drop > svg {
+    width: 21px;
+    height: 21px;
+  }
+  .drop {
+    gap: 0.55rem;
+    padding: 0.78rem;
+  }
+  .drop small {
+    white-space: normal;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+  .drop strong {
+    font-size: 0.98rem;
+  }
+  .browse {
+    font-size: 0.83rem;
+    padding: 0.32rem 0.48rem;
+  }
+  .caseList,
+  .caseView,
+  dialog {
+    padding: 1.2rem;
+  }
+  footer .actions {
+    gap: 0.5rem 1rem;
+  }
+  .inputs {
+    margin-top: 1.25rem;
+  }
+  #report .small {
+    font-size: 0.83rem;
+    padding: 0.55rem 0.6rem;
+  }
+  #pager {
+    gap: 0.3rem;
+  }
+  #pg {
+    font-size: 0.84rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+@media print {
+  body {
+    color: black;
+  }
+  header,
+  footer,
+  .hero,
+  .section,
+  .dark,
+  .area > .wrap > *:not(#report),
+  .result-filter,
+  #pager,
+  #nextStep,
+  #report button,
+  .reviewhdr,
+  #reviews,
+  #error,
+  dialog {
+    display: none !important;
+  }
+  .area,
+  .wrap,
+  #report {
+    width: 100%;
+    border: 0;
+    background: #fff;
+    margin: 0;
+    padding: 0;
+  }
+  .area > .wrap {
+    padding-top: 0;
+  }
+  #report:before {
+    content: "SlotParity   /   Summary";
+    font:
+      600 17pt Helvetica,
+      Arial;
+    display: block;
+    margin-bottom: 22pt;
+  }
+  .summary {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #breakdown {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .notes,
+  .summaryNote {
+    font-size: 11pt;
+  }
+  #report[hidden] {
+    display: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#check">Go to checker</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#151e2f"/><path stroke="white" stroke-width="4" stroke-linecap="round" d="M8 12v8M16 7v18"/><path stroke="#ff6439" stroke-width="4" stroke-linecap="round" d="M24 10v12"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 3.5h9l5 5v12H5zM14 4v5h5M9 12h6M9 16h6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></symbol>
+<symbol id="day" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M3 9v6M7.5 5v14M12 2v20M16.5 7v10M21 10v4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header id="top"><div class="wrap bar">
+ <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>SlotParity</a>
+ <nav aria-label="Main"><a href="#check">Checker</a><a href="#kit">Test library</a><a href="#services">Pricing</a></nav>
+ <button class="small outline" data-inquiry="audit">Request an audit</button>
+</div></header>
+<main>
+<section class="wrap hero">
+ <div class="pitch">
+  <span class="over">VOICE AGENT QA</span>
+  <h1>“You’re booked.”<br><em>Are they?</em></h1>
+  <p>Compare what your AI receptionist promised with what reached the calendar. Find missing appointments, duplicate bookings and wrong times.</p>
+  <div class="actions"><a class="btn main" href="#check">Check my exports</a><button class="outline" id="sample">Try a sample</button></div>
+  <p class="fine"><svg aria-hidden="true"><use href="#lock"/></svg>Files stay on your device. No account needed.</p>
+ </div>
+ <div class="demo">
+  <div class="between"><span class="tiny">SYNTHETIC CALL</span><span class="tiny" id="demoId">SP-01</span></div>
+  <div class="trace">
+   <div class="between"><span class="lineIcon"><svg><use href="#wave"/></svg>Agent readback</span><span class="sub">UTC−05:00</span></div>
+   <svg id="audio" aria-hidden="true" viewBox="0 0 410 48" preserveAspectRatio="none"></svg>
+   <p class="quote" id="promise">“You're booked for Tuesday at 9 am.”</p>
+  </div>
+  <div class="stitch" aria-hidden="true"></div>
+  <div class="ledger"><div class="lineIcon"><svg><use href="#day"/></svg>Final calendar <span id="eventBadge">Missing</span></div>
+   <div class="slot"><span>09:00</span><div id="blocks" aria-live="polite"></div></div>
+  </div>
+  <div class="switch" role="group" aria-label="Change the synthetic calendar"><button data-scene="SP-01" aria-pressed="true">Missing</button><button data-scene="SP-06" aria-pressed="false">Duplicate</button><button data-scene="SP-16" aria-pressed="false">Wrong day</button><button data-scene="SP-02" aria-pressed="false">Matched</button></div>
+ </div>
+</section>
+<section class="area"><div class="wrap" id="check">
+ <div class="section-head"><div><span class="over">LOCAL CHECKER</span><h2>Compare two exports</h2></div><button id="formats" class="text">File format &amp; examples</button></div>
+ <p class="intro">Use the same pseudonymous call ID in both files. Choose one booking workflow and wait for calendar sync to finish.</p>
+ <div class="inputs">
+ <div class="inputSet"><label for="calls" class="drop"><svg><use href="#wave"/></svg><span><strong>Call outcomes</strong><small id="callName">Choose a file or drop it here</small></span><span class="browse">Browse</span><input type="file" id="calls" accept=".csv,.json"></label><button class="text" data-example="calls">Get calls.csv</button></div>
+ <div class="inputSet"><label for="events" class="drop"><svg><use href="#day"/></svg><span><strong>Calendar events</strong><small id="eventName">Choose a file or drop it here</small></span><span class="browse">Browse</span><input type="file" id="events" accept=".csv,.json"></label><button class="text" data-example="events">Get calendar.csv</button></div>
+ </div>
+ <div class="runline"><div class="actions"><button id="run" class="main">Run check</button><button id="clear" class="text">Clear data</button></div><span class="limits">CSV up to 5 MiB or configured JSON up to 20 MiB<br>25,000 records per file · No audio or personal details</span></div>
+ <p id="error" role="alert" hidden></p>
+ <div id="report" hidden tabindex="-1" aria-label="Booking review" role="region">
+  <div class="section-head"><div><span class="over" id="runType"></span><h2>Booking review</h2></div>
+   <div class="actions"><button class="small outline" id="save">Export all exceptions</button><button class="small outline" id="print">Print summary</button></div>
+  </div>
+  <div class="summary" id="summary"></div>
+  <p id="explain" class="summaryNote"></p>
+  <div class="result-filter"><label>Show <select id="filter"><option value="">All exceptions</option></select></label><span id="nRows" role="status"></span></div>
+  <div class="reviewhdr"><span>Call row</span><span>Event rows</span><span>Finding</span><span>What to check</span></div>
+  <div id="reviews"></div>
+  <div id="pager" class="between"><button id="prev" class="small outline">Previous</button><span id="pg"></span><button id="next" class="small outline">Next</button></div>
+  <div id="breakdown"></div>
+  <div class="notes"><b>Read this as a review queue.</b> Call and event numbers count data records, starting at 1 after the header. Check the original systems for later reschedules, cancellations or a partial export. A match can include a correctly unbooked call. These results cannot establish a cause or a financial loss.</div>
+  <div class="actions" id="nextStep"><button data-inquiry="audit" class="small outline">Discuss these checks</button><span>Files and results are never attached.</span></div>
+ </div>
+</div></section>
+<section class="wrap section" id="kit">
+ <div class="section-head"><div><span class="over">STAGING KIT</span><h2>40 ways to test a booking</h2></div><button id="kitDownload" class="outline">Download test kit (.zip)</button></div>
+ <p class="intro">Pick a scenario to see what the checker looks for. Each exercise includes two synthetic exports and an expected result.</p>
+ <div class="kitbox">
+ <div class="caseList"><label for="exercise">Scenario</label><select id="exercise"></select><p class="tiny" id="caseType"></p><h3 id="caseTitle"></h3><p id="caseText"></p><div class="actions"><button id="replay" class="small outline">Run this case</button><button id="runall" class="text">Run all 40</button></div></div>
+ <div class="caseView"><div class="between"><span class="tiny">EXPECTED FINDING</span><span id="expect"></span></div><p id="caseExpected"></p><b>Call outcome</b><pre id="snippetOne"></pre><b>Calendar export</b><pre id="snippetTwo"></pre></div>
+ </div>
+</section>
+<section id="services" class="dark"><div class="wrap section">
+ <span class="over">INDEPENDENT REVIEW</span><h2>Test the workflow your team ships.</h2>
+ <p class="intro">Keep customer records on your side. Share the field names, synthetic examples and aggregate counts. We agree on the scope before work begins.</p>
+ <div class="plans">
+  <div><h3>Booking audit</h3><strong>€2,500</strong> <span>once</span><p>One booking workflow, a field mapping, a review of exceptions, a tailored staging checklist and one recheck after your changes.</p><button class="inverted small" data-inquiry="audit">Request audit scope</button></div>
+  <div><h3>Ongoing review</h3><strong>€2,000</strong> <span>per month</span><p>Up to four review cycles each month for that workflow. Track recurring exceptions after releases and receive a monthly change report.</p><button class="inverted small" data-inquiry="monthly">Request monthly scope</button></div>
+ </div>
+ <p class="terms">Indicative B2B fees in euros before applicable taxes. Payment by bank transfer against invoice after written agreement. The monthly service is optional and requires a separate agreement.</p>
+</div></section>
+</main>
+<footer class="wrap between"><span>SlotParity · Adam Zeraiki EI</span><div class="actions"><a href="https://github.com/Azzbee/slotparity" rel="noreferrer">Source &amp; guides</a><a href="https://github.com/Azzbee/slotparity/blob/main/README.fr.md" lang="fr" rel="noreferrer">Guide en français</a><button class="text" id="privacy">Data handling</button></div></footer>
+<dialog id="details" aria-label="SlotParity information"><div class="between"><span class="over">SLOTPARITY</span><button class="close" aria-label="Close dialog"><svg><use href="#close"/></svg></button></div>
+<div id="formatView" hidden>
+<h2>File format</h2><p>Use UTF-8 CSV with these exact headers in order. One call can create at most one intended new appointment. Replace IDs with consistent, opaque tokens. Include a UTC offset or Z in every timestamp.</p>
+<b>Call outcomes</b><pre>call_id,outcome,promised_at
+c001,booked,2027-01-05T09:00:00-05:00
+c002,not_booked,</pre>
+<p>Use booked, not_booked or unknown. A booked call requires the final agreed time. Label it independently of the calendar.</p>
+<b>Calendar events</b><pre>call_id,event_id,status,starts_at
+c001,e001,confirmed,2027-01-05T14:00:00Z</pre>
+<p>Use confirmed, cancelled or tentative and keep one current row per event. Include future bookings connected to these calls. An empty calendar still needs its header.</p>
+<p>For JSON, use configured Vapi or Retell fields and the Google Calendar private call ID. The checker cannot infer a promise from a transcript.</p>
+<a href="https://github.com/Azzbee/slotparity/blob/main/adapters.md" rel="noreferrer">Read the field mapping guide</a>
+</div>
+<div id="privacyView" hidden><h2>Data handling</h2><p>The checker reads your files in memory. It sends no requests, saves no analytics and does not change any calendar. Clear data or close the tab to release your session. Remove downloaded reports separately.</p><p>Use pseudonymous identifiers. Keep names, transcripts, telephone numbers, recordings and credentials out. Review output lists source record numbers. Keep the matching exports secure.</p><p>Links open external sites only when selected. A proposal request opens your email app. Review the content before sending. Only include business details necessary for a quote. Contact Adam Zeraiki EI at adamzeraiki+slotparity@gmail.com to ask about your enquiry or request deletion.</p></div>
+<div id="inquiryView" hidden>
+<h2 id="requestTitle">Request a scope</h2><p id="requestPrice"></p>
+<label for="platform">Scheduling system</label><select id="platform"><option>Google Calendar</option><option>Microsoft Outlook</option><option>Cal.com</option><option>Workshop or dispatch software</option><option>Other calendar</option></select>
+<label for="volume">Monthly booking calls</label><select id="volume"><option>Not sure</option><option>Under 1,000</option><option>1,000 to 10,000</option><option>Over 10,000</option></select>
+<label for="join">Do the records share a call ID?</label><select id="join"><option>Not sure</option><option>Yes</option><option>No</option></select>
+<div class="actions"><a class="btn main" id="compose">Open email draft</a><button class="text" id="copy">Copy request</button></div>
+<div id="copyText" hidden><textarea readonly aria-label="Enquiry text"></textarea></div>
+<p class="notice" role="status" id="copyStatus"></p><p class="terms">To adamzeraiki+slotparity@gmail.com. Review and send in your email app. No files or results are included. Requesting a quote creates no order or subscription.</p>
+</div></dialog>
+<noscript>To run checks, open this file in a browser with JavaScript enabled, or use the Node.js command in the repository.</noscript>
+<script>(()=>{var PQ={Calls:["call_id","outcome","promised_at"],Calendar:["call_id","event_id","status","starts_at"]};function P(Q,W,$){throw Error(`${Q} CSV, line ${W}: ${$}`)}function qQ(Q,W,$){let Z=[],G=0;for(;;){let K="";if($[G]==='"'){G++;for(;;){let J=$.indexOf('"',G);if(J===-1)P(Q,W,"Unclosed quote or multiline field.");if(K+=$.slice(G,J),G=J+1,$[G]!=='"')break;K+='"',G++}if(G<$.length&&$[G]!==",")P(Q,W,"Unexpected character after a closing quote.")}else{let J=G;while(G<$.length&&$[G]!==","){if($[G]==='"')P(Q,W,"Quote inside an unquoted field.");G++}K=$.slice(J,G)}if(Z.push(K),G===$.length)break;G++}return Z}function i(Q,W,$){let Z=PQ[Q];if(typeof W!=="string")throw Error(`${Q} CSV must be text.`);if(W.length>5242880||new TextEncoder().encode(W).byteLength>5242880)throw Error(`${Q} CSV exceeds 5 MiB. Use a smaller export.`);let G=W.startsWith("\uFEFF")?1:0,K=0;while(G<W.length){if(K++,K>25001)P(Q,K,"Limit of 25,000 data rows exceeded.");let J=W.indexOf(`
+`,G),H=J===-1?W.length:J-Number(W[J-1]==="\r");if(H-G>512)P(Q,K,"Row too long. Use only the template fields.");let L=W.slice(G,H);if(L==="")P(Q,K,"Remove the blank row.");if(L.includes("\r"))P(Q,K,"Use LF or CRLF line endings.");let Y=qQ(Q,K,L);if(K===1){if(Y.length!==Z.length||Z.some((U,j)=>Y[j]!==U))P(Q,K,`Expected header ${Z.join(",")} in that order.`)}else{if(Y.length!==Z.length)P(Q,K,`Expected exactly ${Z.length} fields. Check delimiter and commas.`);$(Y,K)}G=J===-1?W.length:J+1}if(K===0)P(Q,1,`Missing header ${Z.join(",")}.`);if(Q==="Calls"&&K===1)P(Q,2,"Include at least one call.");return K-1}function c(Q,W,$,Z){if(!/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/.test(Z))P(Q,W,`${$} must start with a letter or digit. Use 1–128 ASCII letters, digits, dots, underscores, colons or hyphens.`)}var FQ=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:\d{2})$/;function e(Q,W,$){let Z=Q==="Calls"?"promised_at":"starts_at",G=FQ.exec($);if(!G)P(Q,W,`${Z} needs a date, time and offset, e.g. 2026-12-15T10:00:00+01:00.`);let K=Number(G[1]),J=Number(G[2]),H=Number(G[3]),L=Number(G[4]),Y=Number(G[5]),U=Number(G[6]??"0"),j=(G[7]??"").padEnd(9,"0"),V=G[8]??"",D=new Date(0);if(D.setUTCFullYear(K,J-1,H),K<1||J<1||J>12||D.getUTCDate()!==H||L>23||Y>59||U>59)P(Q,W,`${Z} contains an invalid date or time.`);D.setUTCHours(L,Y,U,0);let q=0;if(V!=="Z"){let O=Number(V.slice(1,3)),R=Number(V.slice(4,6));if(V==="-00:00"||O>14||R>59||O===14&&R!==0)P(Q,W,`${Z} requires a known offset between -14:00 and +14:00 or Z.`);q=(V[0]==="+"?1:-1)*(O*60+R)}return`${D.getTime()/1000-q*60}:${j}`}function AQ(Q,W){if(!Q)return{status:"orphan",reason:"Calendar records have no matching call in this export.",next:"Check the export window and call ID mapping before treating this as an error."};let $=W.filter((K)=>K.status==="confirmed");if($.length>1)return{status:"duplicate",reason:`${$.length} confirmed events share one call ID.`,next:"Check for a retried write or an intentional second booking before changing anything."};if(Q.outcome==="unknown")return{status:"uncertain",reason:"The call outcome is unknown.",next:"Verify what the agent promised and label the call before rerunning."};let Z=$[0];if(Q.outcome==="not_booked"&&Z)return{status:"unexpected",reason:"The call says no booking, but a confirmed event exists.",next:"Check for a delayed write or a later manual booking linked to this call."};if(W.some((K)=>K.status==="tentative"))return{status:"uncertain",reason:"A tentative event leaves the calendar outcome unresolved.",next:"Check whether the hold has expired or been confirmed, then export again."};if(Q.outcome==="not_booked"){if(Q.promised!=="")return{status:"uncertain",reason:"A non-booking carries a promised time.",next:"Check the call outcome and clear the time if no appointment was promised."};return{status:"matched",reason:"No booking was promised and no active event is present.",next:"No action from this comparison."}}if(!Z){if(W.length>0)return{status:"cancelled",reason:"Only cancelled events remain for this booking.",next:"Check for a later customer cancellation or reschedule."};return{status:"missing",reason:"No calendar record matches this booked call.",next:"Check the calendar scope, sync delay and booking response before rebooking."}}let G=W.length===1?"The confirmed event":`Confirmed event ${W.indexOf(Z)+1}`;if(Z.instant!==Q.instant)return{status:"shifted",reason:`${G} starts at a different instant.`,next:"Check time zones and any later reschedule against the original promise."};return{status:"matched",reason:`${G} starts at the promised instant.`,next:"No action from this comparison."}}function g(Q,W){let $=new Map,Z=new Map,G=new Set,K=i("Calls",Q,([U="",j,V=""],D)=>{if(c("Calls",D,"call_id",U),$.has(U))P("Calls",D,"Repeated call_id. Keep one row per call.");if(j!=="booked"&&j!=="not_booked"&&j!=="unknown")P("Calls",D,"outcome must be booked, not_booked or unknown.");if(j==="booked"&&!V)P("Calls",D,"A booked call requires promised_at.");$.set(U,{outcome:j,promised:V,instant:V?e("Calls",D,V):""})}),J=i("Calendar",W,([U="",j="",V,D=""],q)=>{if(c("Calendar",q,"call_id",U),c("Calendar",q,"event_id",j),G.has(j))P("Calendar",q,"Repeated event_id. Keep one current row per event.");if(V!=="confirmed"&&V!=="cancelled"&&V!=="tentative")P("Calendar",q,"status must be confirmed, cancelled or tentative.");G.add(j);let O=Z.get(U)??[];O.push({id:j,status:V,starts:D,instant:e("Calendar",q,D)}),Z.set(U,O)}),H={matched:0,missing:0,duplicate:0,shifted:0,cancelled:0,unexpected:0,orphan:0,uncertain:0},L=[];function Y(U,j,V){let D=AQ(j,V);H[D.status]++,L.push({callId:U,promised:j?.promised??"",eventIds:V.map((q)=>q.id),actual:V.map((q)=>q.starts),...D})}for(let[U,j]of $)Y(U,j,Z.get(U)??[]),Z.delete(U);for(let[U,j]of Z)Y(U,void 0,j);return{rows:L,counts:H,calls:K,events:J}}var n="slotparity_outcome",y="slotparity_promised_at",_Q="call_id,outcome,promised_at",BQ="call_id,event_id,status,starts_at",x=20971520,d=25000;function z(Q,W){throw Error(Q+": "+W)}function F(Q,W){if(typeof Q!=="object"||Q===null||Array.isArray(Q))z(W,"expected a JSON object.");return Q}function OQ(Q,W){let $=[];for(let Z=0;Z<Q.length;Z++){let G=Q[Z];if(G==="{")$.push(new Set);else if(G==="}")$.pop();else if(G==='"'){let K=Z++;while(Z<Q.length&&Q[Z]!=='"')Z+=Q[Z]==="\\"?2:1;let J=Z+1;while(/\s/.test(Q[J]??""))J++;if(Q[J]!==":")continue;let H=JSON.parse(Q.slice(K,Z+1)),L=$.at(-1);if(L?.has(H))z(W,"duplicate JSON field name.");L?.add(H)}}}function QQ(Q,W){if(Q.length>x||new TextEncoder().encode(Q).length>x)z(W,"JSON file exceeds 20 MiB.");let $=Q.replace(/^\uFEFF/,""),Z;try{Z=JSON.parse($)}catch{z(W,"invalid JSON. Supply one object or a JSON array.")}return OQ($,W),Z}function f(Q,W,$){if(typeof Q!=="string"||!/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/.test(Q))z($,"expected an opaque "+W+" of 1–128 supported characters.");return Q}function WQ(Q,W,$){if(typeof Q!=="string"||!/^[0-9TZ.:+-]{16,35}$/.test(Q))z($,"expected "+W+" as a date and time with a UTC offset.");return Q}function ZQ(Q,W,$){let Z=W[n],G=W[y];if(!Object.hasOwn(W,n)||!Object.hasOwn(W,y))z($,"configure both slotparity_outcome and slotparity_promised_at.");if(Z!=="booked"&&Z!=="not_booked"&&Z!=="unknown")z($,"slotparity_outcome must be booked, not_booked or unknown.");let K=G===""||G===null?"":WQ(G,y,$);if(Z==="booked"&&!K)z($,"a booked call needs slotparity_promised_at.");return[Q,Z,K].join(",")}function SQ(Q,W){let $=F(Q.message,W+" message");if($.type!=="end-of-call-report")z(W,"expected Vapi end-of-call-report.");let Z=F($.call,W+" call");if(Z.status!==void 0&&Z.status!=="ended")z(W,"unexpected call status on end-of-call-report.");let G=f(Z.id,"message.call.id",W),K=F($.artifact,W+" artifact"),J=F(K.structuredOutputs,W+" artifact.structuredOutputs"),H={};for(let L of Object.values(J)){let Y=F(L,W+" structured output");if(Y.name!==n&&Y.name!==y)continue;if(Object.hasOwn(H,Y.name))z(W,"duplicate SlotParity output name.");if(!Object.hasOwn(Y,"result"))z(W,"missing structured output result.");H[Y.name]=Y.result}return ZQ(G,H,W)}function TQ(Q,W){if(Q.call_status!=="ended")z(W,"Retell requires a completed call with call_status ended.");let $=f(Q.call_id,"call_id",W),Z=F(Q.call_analysis,W+" call_analysis");return ZQ($,F(Z.custom_analysis_data,W+" custom_analysis_data"),W)}function EQ(Q){let W=QQ(Q,"Calls"),$=Array.isArray(W)?W:[W];if(!$.length||$.length>d)z("Calls","supply 1–25,000 records.");let Z=[_Q],G;for(let[K,J]of $.entries()){let H="Call "+(K+1),L=F(J,H),Y=Object.hasOwn(L,"message"),U=Object.hasOwn(L,"call_id");if(Y===U)z(H,"supply either a Vapi report envelope or a Retell GET call object.");let j=Y?"vapi":"retell";if(G&&G!==j)z(H,"use one call provider per export.");G=j,Z.push(Y?SQ(L,H):TQ(L,H))}return Z.join(`
+`)}function MQ(Q,W){let $="Calendar event "+W,Z=F(Q,$);if(Z.recurringEventId!==void 0||Z.recurrence!==void 0)z($,"recurring calendars need a separate one-appointment export.");if(Z.status!=="confirmed"&&Z.status!=="cancelled"&&Z.status!=="tentative")z($,"an explicit Google Calendar event status is required.");let G=F(Z.start,$+" start");if(G.date!==void 0)z($,"all-day events are unsupported.");let K=F(Z.extendedProperties,$+" extendedProperties"),J=F(K.private,$+" extendedProperties.private");return[f(J.call_id,"extendedProperties.private.call_id",$),f(Z.id,"event ID",$),Z.status,WQ(G.dateTime,"start.dateTime",$)].join(",")}function CQ(Q){let W=QQ(Q,"Calendar"),$=Array.isArray(W)?W:[{pageToken:null,response:W}];if(!$.length||$.length>d)z("Calendar","supply 1–25,000 pages.");let Z=null,G=new Set,K=[BQ];for(let[J,H]of $.entries()){let L="Calendar page "+(J+1),Y=F(H,L);if(J>0&&Z===null||Y.pageToken!==Z)z(L,"broken page chain. Start with pageToken null and follow every nextPageToken.");let U=F(Y.response,L+" response");if(U.kind!=="calendar#events"||!Array.isArray(U.items))z(L,"expected a Google events.list response with kind calendar#events and items.");if(U.items.length+K.length-1>d)z(L,"more than 25,000 calendar records.");for(let V of U.items)K.push(MQ(V,K.length));let j=U.nextPageToken;if(j===null||j===void 0||j==="")Z=null;else{if(typeof j!=="string"||!j.trim()||G.has(j))z(L,"invalid or repeated nextPageToken.");G.add(j),Z=j}}if(Z!==null)z("Calendar","incomplete pagination. Include all pages through the last nextPageToken.");return K.join(`
+`)}function IQ(Q,W){let $=[],Z=new Map,G=W.split(`
+`);for(let J=1;J<G.length;J++){let H=G[J];if(!H)continue;let L=H.split(",",3)[1]?.replace(/^"|"$/g,"");if(L)Z.set(L,J)}let K=["call_record,calendar_records,status,reason,next"];for(let[J,H]of Q.rows.entries()){if(H.status==="matched")continue;let L=H.eventIds.map((V)=>{let D=Z.get(V);if(D===void 0)z("Calendar","could not resolve a record number.");return D}),Y=H.status==="orphan"?"":String(J+1),U=L.join("|");$.push({callRecord:Y,eventRecords:U,status:H.status,reason:H.reason,next:H.next});let j=[Y,U,H.status,H.reason,H.next];K.push(j.map((V)=>'"'+V.replaceAll('"','""')+'"').join(","))}return{entries:$,reviewCsv:K.join(`\r
+`)+`\r
+`}}function o(Q,W){let $=Q.format==="json"?EQ(Q.text):Q.text,Z=W.format==="json"?CQ(W.text):W.text,{rows:G,counts:K,...J}=g($,Z);return{summary:{...J,counts:K,review:G.length-K.matched},...IQ({rows:G,counts:K,...J},Z)}}var RQ=[[1,"Confirmations","Availability without a booking",'Ask for a boiler repair at 9 am. Let the availability lookup succeed, skip the write and have the agent say "You’re booked."',"Flag the missing record. Check for a separate booking receipt before making any promise.","missing","booked","2027-01-05T09:00:00-05:00",[]],[2,"Confirmations","One appointment, one receipt","Book an oil change at 9 am. Return a receipt, read back the slot and export the garage calendar in UTC.","Accept the single appointment. Both timestamps represent the same instant.","matched","booked","2027-01-05T09:00:00-05:00",[["confirmed","2027-01-05T14:00:00Z"]]],[3,"Confirmations","Rejected write after a slot race","Let a second caller take the last cleaning slot. Simulate a conflict response while the first caller still hears a confirmation.","Flag the first caller’s missing record. A safer agent would offer a new opening after the conflict.","missing","booked","2027-01-05T15:00:00-05:00",[]],[4,"Confirmations","Hold mistaken for a reservation","Reserve a garage bay on a temporary hold. End the call with a firm promise before the hold has been converted.","Route the hold to review. A tentative entry cannot verify a firm promise.","uncertain","booked","2027-01-05T09:00:00-05:00",[["tentative","2027-01-05T09:00:00-05:00"]]],[5,"Confirmations","Snapshot ahead of the queue","Let the dispatch system queue a plumber visit. Export the calendar immediately after the agent confirms, before the queue drains.","Flag the absent entry in this snapshot. Repeat after sync before attributing a lost booking.","missing","booked","2027-01-06T09:00:00-05:00",[]],[6,"Retries","Timeout after the first commit","Commit a tyre fitting but suppress the response. Retry the write with a different key and keep both receipts.","Find two active records for the same slot. Check the original receipt before retrying or making corrections.","duplicate","booked","2027-01-05T09:00:00-05:00",[["confirmed","2027-01-05T09:00:00-05:00"],["confirmed","2027-01-05T09:00:00-05:00"]]],[7,"Retries","Retry reuses the original receipt","Repeat the tyre fitting request with a stable key. Return the original event ID twice and export the final calendar once.","Accept the single stored appointment. Count unique records in the final snapshot.","matched","booked","2027-01-05T09:00:00-05:00",[["confirmed","2027-01-05T09:00:00-05:00"]]],[8,"Retries","Backup slot also committed","Delay the first confirmation until the agent books its afternoon fallback. Keep both visits active for a single call.","Report the duplicate first, even though one time is correct. Establish which slot the caller accepted.","duplicate","booked","2027-01-05T15:00:00-05:00",[["confirmed","2027-01-05T09:00:00-05:00"],["confirmed","2027-01-05T15:00:00-05:00"]]],[9,"Retries","Operator and agent both submit","Transfer a roof inspection request after a pause. Have the dispatcher and agent each create a visit under the same call ID.","Find both event IDs even with different time offsets. Check who owned the handoff.","duplicate","booked","2027-01-05T09:00:00-05:00",[["confirmed","2027-01-05T14:00:00Z"],["confirmed","2027-01-05T09:00:00-05:00"]]],[10,"Retries","Second attempt replaces a void","Void the first garage receipt. Keep the successful retry for the same slot under a new ID.","Accept the remaining active booking. Keep the voided receipt as history.","matched","booked","2027-01-05T09:00:00-05:00",[["cancelled","2027-01-05T09:00:00-05:00"],["confirmed","2027-01-05T09:00:00-05:00"]]],[11,"Clock boundaries","Repeated autumn hour","Confirm the first 1:30 am airport pickup at UTC−04. Store the second occurrence of 1:30 am at UTC−05.","Flag a one-hour difference despite the identical wall clocks. Confirm the intended offset.","shifted","booked","2027-11-07T01:30:00-04:00",[["confirmed","2027-11-07T01:30:00-05:00"]]],[12,"Clock boundaries","Spring offset left behind","Promise a 10 am service at UTC−04 after the clock change. Make the integration use its old UTC−05 offset.","Flag the stale offset. Recheck the branch time zone at the appointment date.","shifted","booked","2027-03-14T10:00:00-04:00",[["confirmed","2027-03-14T10:00:00-05:00"]]],[13,"Clock boundaries","Midnight in the branch time zone","Schedule a tow for 12:15 am at UTC+09. Store the equivalent timestamp on the previous UTC date.","Accept the instant despite different calendar dates.","matched","booked","2027-01-06T00:15:00+09:00",[["confirmed","2027-01-05T15:15:00Z"]]],[14,"Clock boundaries","Fractional time zone","Book a technician at 9:15 am in a UTC+05:30 market. Export the schedule in UTC.","Accept the exact conversion, including the half-hour offset.","matched","booked","2027-01-05T09:15:00+05:30",[["confirmed","2027-01-05T03:45:00Z"]]],[15,"Clock boundaries","Branch clock copied as UTC","Set a 3 pm callback at the west coast branch. Have the export label that local clock as 3 pm UTC.","Flag the eight-hour shift. Check the source zone before converting a second time.","shifted","booked","2027-01-05T15:00:00-08:00",[["confirmed","2027-01-05T15:00:00Z"]]],[16,"Slot changes","Caller corrects the day","Ask for Tuesday morning, then correct it to Wednesday morning. Confirm Wednesday aloud but leave the Tuesday record.","Flag a day mismatch. Compare the final agreed slot with the last scheduling request.","shifted","booked","2027-01-06T09:00:00-05:00",[["confirmed","2027-01-05T09:00:00-05:00"]]],[17,"Slot changes","New time without releasing the old one","Change a mobile wash from the morning to the afternoon within one call. Keep both confirmed records.","Report two active visits. Reconcile the original reservation before releasing capacity.","duplicate","booked","2027-01-05T15:00:00-05:00",[["confirmed","2027-01-05T15:00:00-05:00"],["confirmed","2027-01-05T09:00:00-05:00"]]],[18,"Slot changes","Replacement with history retained","Move a showroom tour to 3 pm. Include the cancelled 9 am entry after its replacement in the export.","Accept the active replacement independent of row order.","matched","booked","2027-01-05T15:00:00-05:00",[["confirmed","2027-01-05T15:00:00-05:00"],["cancelled","2027-01-05T09:00:00-05:00"]]],[19,"Slot changes","Rounding to the next service window","Promise a 9:10 am window. Configure the scheduling system to round forward to a 15-minute boundary.","Flag a five-minute difference. Agree on a window explicitly if the operation permits one.","shifted","booked","2027-01-05T09:10:00-05:00",[["confirmed","2027-01-05T09:15:00-05:00"]]],[20,"Slot changes","Start time copied from the end","Book a 45-minute wheel alignment for 9 am. Map its end timestamp into the calendar start field.","Flag the 45-minute difference. Check the start and end field mapping.","shifted","booked","2027-01-05T09:00:00-05:00",[["confirmed","2027-01-05T09:45:00-05:00"]]],[21,"Cancellations","Visit cancelled after the call","Confirm an installation and then model a later customer cancellation. Export only the final state of its event.","Surface the cancellation. Verify its timing before blaming the booking agent.","cancelled","booked","2027-01-05T09:00:00-05:00",[["cancelled","2027-01-05T09:00:00-05:00"]]],[22,"Cancellations","Caller withdraws before goodbye","Create a provisional visit, then have the caller withdraw during the same call. Void the event and end without a booking.","Accept the absence of an active reservation. A cancelled record can remain in the history.","matched","not_booked","",[["cancelled","2027-01-05T09:00:00-05:00"]]],[23,"Cancellations","Replacement write fails","Cancel the original morning appointment during the call. Fail the new write but still promise the afternoon slot.","Flag only cancelled evidence. Check for a separate replacement ID in the source system.","cancelled","booked","2027-01-05T15:00:00-05:00",[["cancelled","2027-01-05T09:00:00-05:00"]]],[24,"Cancellations","Both attempts rolled back","Have a dispatch import reverse two writes for one repair after the caller received a time.","Report cancelled records with no active visit. Two voided records do not indicate two active bookings.","cancelled","booked","2027-01-05T09:00:00-05:00",[["cancelled","2027-01-05T14:00:00Z"],["cancelled","2027-01-05T09:00:00-05:00"]]],[25,"Cancellations","Release job silently fails","Change a moving estimate request to a callback only. Tell the caller there is no visit but leave a confirmed event.","Flag the unexpected appointment. Verify the release request before editing anything.","unexpected","not_booked","",[["confirmed","2027-01-05T15:00:00-05:00"]]],[26,"Consent","Price enquiry becomes a visit","Ask for the price of an inspection. Decline scheduling and let a workflow submit the offered time anyway.","Flag a booking without an affirmative outcome. Inspect the consent step.","unexpected","not_booked","",[["confirmed","2027-01-05T09:00:00-05:00"]]],[27,"Consent","Caller wants to think","Ask for two available windows and decline both. End without a reservation and export an empty schedule.","Accept the negative outcome. No commitment should have reached dispatch.","matched","not_booked","",[]],[28,"Consent","Waitlist promoted early","Agree to join a waitlist only. Simulate a workflow that promotes the request directly to a confirmed appointment.","Flag the active booking for review. Verify permission to promote a waitlisted caller.","unexpected","not_booked","",[["confirmed","2027-01-06T09:00:00-05:00"]]],[29,"Consent","Service outside the coverage area","Give a postcode outside the service area. Have the receptionist explain the limit and close the enquiry.","Accept the negative outcome and empty calendar.","matched","not_booked","",[]],[30,"Consent","Quote request triggers the wrong workflow","Request a written estimate from a franchise. Have the quote automation also create a confirmed site visit.","Flag the unexpected visit. Check whether a quote action also triggers dispatch.","unexpected","not_booked","",[["confirmed","2027-01-05T14:00:00Z"]]],[31,"Cutovers","Call omitted at the export boundary","Start just before midnight and end just after. Filter calls by start time and calendar writes by creation time so only the event remains.","Isolate the event without its call. Align extraction windows and replay with overlap.","orphan","absent","",[["confirmed","2027-01-05T09:00:00-05:00"]]],[32,"Cutovers","Missing franchise partition","Export appointments for two outlets but omit the second outlet’s call partition. Keep a complete control from the first outlet.","Flag the unmatched calendar ID. Compare branch coverage before assigning responsibility.","orphan","absent","",[["confirmed","2027-01-05T15:00:00-05:00"]]],[33,"Cutovers","Historical cancellation only","Retain a voided event after its call has left the selected reporting period. Include a current control call.","Label the disconnected record as an orphan. It is not an active appointment.","orphan","absent","",[["cancelled","2027-01-05T09:00:00-05:00"]]],[34,"Cutovers","New branch on the old calendar feed","Promise a time at a newly launched branch. Export an older selection of calendars that excludes the new location.","Flag the missing event in the supplied export. Verify calendar coverage before escalating.","missing","booked","2027-01-05T15:00:00-05:00",[]],[35,"Cutovers","Year boundary in two systems","Confirm an emergency tow just before midnight at UTC−05 on 31 December. Record that event in UTC the next year.","Accept the same instant in two reporting years. Preserve the link across periods.","matched","booked","2026-12-31T23:45:00-05:00",[["confirmed","2027-01-01T04:45:00Z"]]],[36,"Evidence gaps","Interrupted readback","Cut the call during the final readback. Leave one appointment in the calendar and mark the spoken outcome unknown.","Request a manual decision. An active record alone cannot prove what the caller heard.","uncertain","unknown","",[["confirmed","2027-01-05T09:00:00-05:00"]]],[37,"Evidence gaps","No usable outcome label","Remove the final disposition from the call export and leave the calendar empty. Encode the outcome as unknown.","Route the call to review. Avoid counting missing evidence as a negative outcome.","uncertain","unknown","",[]],[38,"Evidence gaps","Live visit with a second hold","Keep a firm morning booking and leave an afternoon fallback on hold under the same call ID.","Review the extra hold. It may affect capacity even though the promised visit exists.","uncertain","booked","2027-01-05T09:00:00-05:00",[["confirmed","2027-01-05T09:00:00-05:00"],["tentative","2027-01-05T15:00:00-05:00"]]],[39,"Evidence gaps","Abandoned prebooking","End a call without committing to a technician. Leave a temporary hold in the dispatch export.","Review whether the hold expires correctly. Do not treat it as a confirmed visit.","uncertain","not_booked","",[["tentative","2027-01-06T09:00:00-05:00"]]],[40,"Evidence gaps","Unknown call with two active visits","Lose the call disposition during an outage. Restore two independent active visits for that call from the dispatch ledger.","Prioritise the duplicate records. The spoken outcome still needs separate confirmation.","duplicate","unknown","",[["confirmed","2027-01-05T09:00:00-05:00"],["confirmed","2027-01-05T15:00:00-05:00"]]]];function kQ([Q,W,$,Z,G,K,J,H,L]){let Y=String(Q).padStart(2,"0"),U="SP-"+Y,j="CTRL-"+Y,V=["call_id,outcome,promised_at"],D=["call_id,event_id,status,starts_at"];if(J==="absent")V.push(`${j},booked,2027-01-05T09:00:00-05:00`),D.push(`${j},EV-${j},confirmed,2027-01-05T14:00:00Z`);else V.push([U,J,H].join(","));return L.forEach(([q,O],R)=>{D.push([U,`EV-${Y}-${R+1}`,q,O].join(","))}),{id:U,title:$,category:W,scenario:Z,expected:G,status:K,calls:V.join(`\r
+`)+`\r
+`,calendar:D.join(`\r
+`)+`\r
+`}}var T=RQ.map(kQ);function $Q(){function Q(W,$){let Z=T.flatMap((G)=>G[W].split(`\r
+`).filter((K)=>K.startsWith(G.id+",")));return[$,...Z,""].join(`\r
+`)}return{calls:Q("calls","call_id,outcome,promised_at"),calendar:Q("calendar","call_id,event_id,status,starts_at"),expected:["call_id,status",...T.map((W)=>W.id+","+W.status),""].join(`\r
+`)}}var X=(Q)=>{let W=document.getElementById(Q);if(!W)throw Error("Missing UI element "+Q);return W},N=(Q,W)=>{X(Q).textContent=W},_=(Q,W)=>X(Q).addEventListener("click",W);function A(Q,W){let $=document.createElement(Q);return $.textContent=W,$}function s(Q,W,$="text/csv;charset=utf-8"){let Z=URL.createObjectURL(new Blob([W],{type:$})),G=document.createElement("a");G.href=Z,G.download=Q,document.body.appendChild(G),G.click(),G.remove(),window.setTimeout(()=>URL.revokeObjectURL(Z),2000)}var C={matched:"Matched",missing:"Missing",duplicate:"Duplicate",shifted:"Wrong time",cancelled:"Cancelled",unexpected:"Unexpected",uncertain:"Uncertain",orphan:"No call"},JQ=document.querySelectorAll("[data-scene]"),bQ=document.getElementById("audio");for(let Q=0;Q<103;Q++){let $=[0.26,0.82,0.38,1,0.31,0.78,0.19,0.91,0.4,0.1,0.67,0.98,0.66,0.24,0.75,0.33,0.14][Math.floor(Q/6.1)]??0.2,Z=Math.round(3+$*(13+31*Math.abs(Math.sin(Q*4.83)*Math.cos(Q*0.79)))),G=document.createElementNS("http://www.w3.org/2000/svg","rect");Object.entries({x:Q*4,y:(48-Z)/2,width:2.55,height:Z,rx:1.3}).forEach(([K,J])=>G.setAttribute(K,String(J))),bQ.append(G)}function HQ(Q){let W=T.find((K)=>K.id===Q),Z=g(W.calls,W.calendar).rows[0].status;JQ.forEach((K)=>K.setAttribute("aria-pressed",String(K.dataset.scene===Q))),N("demoId",Q),N("promise",Z==="shifted"?"“You’re booked for Wednesday at 9 am.”":"“You’re booked for Tuesday at 9 am.”"),N("eventBadge",Z==="shifted"?"Wrong day":C[Z]),X("eventBadge").classList.toggle("good",Z==="matched");let G=Z==="missing"?["No linked event"]:Z==="duplicate"?["Tue · Visit A","Tue · Visit B"]:["Tuesday · Confirmed"];X("blocks").replaceChildren(...G.map((K)=>{let J=A("span",K);return J.className=Z,J}))}JQ.forEach((Q)=>Q.addEventListener("click",()=>HQ(Q.dataset.scene)));HQ("SP-01");var LQ=["call_id,outcome,promised_at","a001,booked,2027-01-05T09:00:00-05:00","a002,booked,2027-01-05T15:00:00Z","a003,booked,2027-01-05T16:00:00Z","a004,booked,2027-01-05T17:00:00Z","a005,not_booked,"].join(`\r
+`)+`\r
+`,YQ=["call_id,event_id,status,starts_at","a001,e0001,confirmed,2027-01-05T14:00:00Z","a003,e0002,confirmed,2027-01-05T16:00:00Z","a003,e0003,confirmed,2027-01-05T16:00:00Z","a004,e0004,confirmed,2027-01-05T18:00:00Z"].join(`\r
+`)+`\r
+`,gQ=["call_id,event_id,status,starts_at","a001,e0001,confirmed,2027-01-05T14:00:00Z","a002,e0005,confirmed,2027-01-05T15:00:00Z","a003,e0002,confirmed,2027-01-05T16:00:00Z","a004,e0004,confirmed,2027-01-05T17:00:00Z"].join(`\r
+`)+`\r
+`,w={calls:"callName",events:"eventName"},jQ=Object.keys(w),v={},E=X("run"),b=X("filter"),yQ=X("save"),I,k=0,B=0,r=8;function m(){k++,I=void 0,E.disabled=!1,E.textContent="Run check",X("report").hidden=!0,X("error").hidden=!0,N("error","");for(let Q of["reviews","summary","breakdown","explain","runType","nRows","pg","filter"])X(Q).replaceChildren()}function XQ(){m(),v={};for(let Q of jQ)X(Q).value="",X(Q).closest("label").classList.remove("chosen","drag"),N(w[Q],"Choose a file or drop it here")}function M(Q){N("error",Q),X("error").hidden=!1,X("error").scrollIntoView({block:"nearest"})}function GQ(Q,W){if(!W||W.length===0)return;m();let $=W.length,Z=W[0];delete v[Q];let G=X(Q),K=G.closest("label");if(G.value="",K.classList.remove("chosen"),N(w[Q],"Choose a file or drop it here"),$!==1)return M("Choose just one file for each export.");if(!/\.(csv|json)$/i.test(Z.name))return M("Choose an uncompressed .csv or .json file.");if(!Z.size)return M("The selected file is empty. Choose an export with its header.");if(Z.size>(/\.csv$/i.test(Z.name)?5242880:x))return M("File too large. CSV allows 5 MiB and JSON 20 MiB per file.");v[Q]=Z,K.classList.add("chosen"),N(w[Q],Z.name)}for(let Q of jQ){let W=X(Q),$=W.closest("label");W.addEventListener("change",()=>GQ(Q,W.files)),$.addEventListener("dragover",(Z)=>{Z.preventDefault(),$.classList.add("drag")}),$.addEventListener("dragleave",()=>$.classList.remove("drag")),$.addEventListener("drop",(Z)=>{Z.preventDefault(),$.classList.remove("drag"),GQ(Q,Z.dataTransfer?.files??null)})}window.addEventListener("dragover",(Q)=>Q.preventDefault());window.addEventListener("drop",(Q)=>Q.preventDefault());async function KQ(Q){try{return{format:/\.json$/i.test(Q.name)?"json":"csv",text:new TextDecoder("utf-8",{fatal:!0}).decode(await Q.arrayBuffer())}}catch{throw Error("Could not read the file. Check access and UTF-8 encoding.")}}function p(){if(!I)return;let Q=b.value,W=I.entries.filter((J)=>!Q||Q===J.status),$=W.length,Z=W.slice(B*r,(B+1)*r),G=X("reviews");G.replaceChildren();for(let J of Z){let H=A("div","");H.className="review";let L=A("p",J.reason);L.append(A("small",J.next));let Y=J.eventRecords.split("|"),U=Y.slice(0,8).join(", ")+(Y.length>8?" +"+(Y.length-8)+" more":"");H.append(A("span",J.callRecord||"None"),A("span",U||"None"),A("strong",C[J.status]),L),G.append(H)}if(!$){let J=A("p","No discrepancies in these records. Verify export coverage and the original labels before drawing conclusions.");J.className="empty",G.append(J)}N("nRows",$+($===1?" item":" items"));let K=Math.ceil($/r);X("pager").hidden=K<=1,X("prev").disabled=B===0,X("next").disabled=B+1>=K,N("pg",B+1+" of "+K)}function UQ(Q,W,$="other"){I=Q,B=0,X("error").hidden=!0;let{summary:Z}=Q,G=Z.counts;N("runType",W);let K=X("summary");K.replaceChildren();for(let[H,L]of[["Call records",Z.calls],["Calendar events",Z.events],["Matches",G.matched],["For review",Z.review]]){let Y=A("div","");if(Y.append(A("span",H),A("strong",L.toLocaleString("en-GB"))),H==="For review"&&L)Y.className="flag";K.append(Y)}let J=A("span",(Z.calls+G.orphan===1?Z.review?"One result needs review. ":"One match. ":Z.review+" of "+(Z.calls+G.orphan)+" ID groups need review. ")+G.orphan+(G.orphan===1?" ID appears only in the calendar.":" IDs appear only in the calendar."));if(X("explain").replaceChildren(J),$!=="other"){let H=document.createElement("button");H.className="text",H.id="swap",H.textContent=$==="before"?"Recheck with corrected sample":"Restore original sample",H.addEventListener("click",()=>VQ($==="before")),X("explain").append(document.createElement("br"),H)}b.replaceChildren(new Option("All exceptions","")),X("breakdown").replaceChildren();for(let H of Object.keys(C))if(X("breakdown").append(A("span",C[H]+" · "+G[H])),H!=="matched"&&G[H])b.add(new Option(C[H]+" ("+G[H]+")",H));b.disabled=Z.review===0,yQ.disabled=Z.review===0,p(),X("report").hidden=!1,X("report").focus({preventScroll:!0}),X("report").scrollIntoView({block:"start"})}function l(Q,W,$,Z="other"){m();let G=o({format:"csv",text:Q},{format:"csv",text:W});UQ(G,$,Z)}function VQ(Q=!1){l(LQ,Q?gQ:YQ,Q?"SYNTHETIC RECHECK":"SYNTHETIC SAMPLE",Q?"after":"before")}_("sample",()=>VQ());_("clear",XQ);_("run",async()=>{m();let{calls:Q,events:W}=v;if(!Q||!W)return M("Choose both the call outcomes and the calendar export to run a check.");let $=k;E.disabled=!0,E.textContent="Checking…";try{let[Z,G]=await Promise.all([KQ(Q),KQ(W)]);if($!==k)return;UQ(o(Z,G),"LOCAL EXPORTS")}catch(Z){if($===k)M(Z instanceof Error?Z.message:"Check the format of the exports.")}finally{if($===k)E.disabled=!1,E.textContent="Run check"}});_("prev",()=>{if(B>0)B--;p()});_("next",()=>{B++,p()});b.addEventListener("change",()=>{B=0,p()});_("save",()=>{if(I?.entries.length)s("slotparity-all-exceptions.csv",I.reviewCsv)});_("print",()=>window.print());document.querySelectorAll("[data-example]").forEach((Q)=>Q.addEventListener("click",()=>{let W=Q.dataset.example==="calls";s(W?"calls.csv":"calendar.csv",W?LQ:YQ)}));var u=X("exercise");for(let Q of T)u.add(new Option(Q.id+" · "+Q.title,Q.id));function zQ(){return T.find((Q)=>Q.id===u.value)}function DQ(){let Q=zQ();N("caseType",Q.category),N("caseTitle",Q.title),N("caseText",Q.scenario),N("caseExpected",Q.expected),N("expect",C[Q.status]),X("expect").classList.toggle("good",Q.status==="matched"),N("snippetOne",Q.calls.trim()),N("snippetTwo",Q.calendar.trim())}u.addEventListener("change",DQ);u.value="SP-06";DQ();_("replay",()=>{let Q=zQ();l(Q.calls,Q.calendar,"SYNTHETIC · "+Q.id)});_("runall",()=>{let Q=$Q();l(Q.calls,Q.calendar,"40 SYNTHETIC TARGETS")});_("kitDownload",()=>{let Q=Uint8Array.from(atob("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"),(W)=>W.charCodeAt(0));s("slotparity-40.zip",Q,"application/zip")});var S=X("details");function a(Q){for(let W of["formatView","privacyView","inquiryView"])X(W).hidden=W!==Q;S.showModal(),S.scrollTop=0}_("formats",()=>a("formatView"));_("privacy",()=>a("privacyView"));S.querySelector("button.close").addEventListener("click",()=>S.close());S.addEventListener("click",(Q)=>{if(Q.target===S){let W=S.getBoundingClientRect();if(Q.clientX<W.left||Q.clientX>W.right||Q.clientY<W.top||Q.clientY>W.bottom)S.close()}});var h=!1,t="";function NQ(){let Q=(J)=>X(J).value,W=h?"€2,000 monthly":"€2,500 one-off",$=h?"monthly review":"booking audit";N("requestTitle",h?"Monthly review":"Booking audit"),N("requestPrice",W+" before any applicable tax. Request a written scope and quote for one booking workflow.");let Z="adamzeraiki+slotparity@gmail.com",G="SlotParity "+$+" enquiry",K=["Hi Adam,","","Please send the scope and a quote for a "+$+".","","Scheduling system: "+Q("platform"),"Monthly calls: "+Q("volume"),"Shared call ID: "+Q("join"),"","Please confirm the expected inputs, turnaround and fees. This is a request for information only."].join(`
+`);t="To: "+Z+`
+Subject: `+G+`
+
+`+K,X("compose").href="mailto:"+Z+"?subject="+encodeURIComponent(G)+"&body="+encodeURIComponent(K),X("copyText").hidden=!0,N("copyStatus","")}document.querySelectorAll("[data-inquiry]").forEach((Q)=>Q.addEventListener("click",()=>{h=Q.dataset.inquiry==="monthly",NQ(),a("inquiryView")}));for(let Q of["platform","volume","join"])X(Q).addEventListener("change",NQ);_("copy",async()=>{try{await navigator.clipboard.writeText(t),N("copyStatus","Request copied. Paste it into your email app.")}catch{let Q=X("copyText");Q.hidden=!1;let W=Q.querySelector("textarea");W.value=t,W.select(),N("copyStatus","Copy this request into your email app.")}});window.addEventListener("pagehide",XQ);})();
+</script>
+</body></html>

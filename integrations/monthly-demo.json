@@ -1,0 +1,26 @@
+{
+  "mode": "synthetic",
+  "month": "2027-01",
+  "workflow": "workshop_booking",
+  "cycles": [
+    {
+      "reviewedOn": "2027-01-06",
+      "start": "2027-01-01",
+      "end": "2027-01-05",
+      "change": "baseline",
+      "calls": "vapi.json",
+      "calendar": "google.json",
+      "eligibleCalls": 5,
+      "eligibleEvents": 4
+    },
+    {
+      "reviewedOn": "2027-01-08",
+      "retestOf": 1,
+      "change": "calendar_refreshed",
+      "calls": "vapi.json",
+      "calendar": "google-reconciled.json",
+      "eligibleCalls": 5,
+      "eligibleEvents": 4
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Check AI receptionist bookings against calendar exports locally. Spot missing visits, duplicates and incorrect times. Includes 40 synthetic test cases.">
+<title>SlotParity | Check voice bookings against the calendar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151e2f'/%3E%3Cpath stroke='white' stroke-width='4' stroke-linecap='round' d='M8 12v8M16 7v18'/%3E%3Cpath stroke='%23ff6439' stroke-width='4' stroke-linecap='round' d='M24 10v12'/%3E%3C/svg%3E">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<a class="skip" href="#check">Go to checker</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#151e2f"/><path stroke="white" stroke-width="4" stroke-linecap="round" d="M8 12v8M16 7v18"/><path stroke="#ff6439" stroke-width="4" stroke-linecap="round" d="M24 10v12"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 3.5h9l5 5v12H5zM14 4v5h5M9 12h6M9 16h6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></symbol>
+<symbol id="day" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M3 9v6M7.5 5v14M12 2v20M16.5 7v10M21 10v4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header id="top"><div class="wrap bar">
+ <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>SlotParity</a>
+ <nav aria-label="Main"><a href="#check">Checker</a><a href="#kit">Test library</a><a href="#services">Pricing</a></nav>
+ <button class="small outline" data-inquiry="audit">Request an audit</button>
+</div></header>
+<main>
+<section class="wrap hero">
+ <div class="pitch">
+  <span class="over">VOICE AGENT QA</span>
+  <h1>“You’re booked.”<br><em>Are they?</em></h1>
+  <p>Compare what your AI receptionist promised with what reached the calendar. Find missing appointments, duplicate bookings and wrong times.</p>
+  <div class="actions"><a class="btn main" href="#check">Check my exports</a><button class="outline" id="sample">Try a sample</button></div>
+  <p class="fine"><svg aria-hidden="true"><use href="#lock"/></svg>Files stay on your device. No account needed.</p>
+ </div>
+ <div class="demo">
+  <div class="between"><span class="tiny">SYNTHETIC CALL</span><span class="tiny" id="demoId">SP-01</span></div>
+  <div class="trace">
+   <div class="between"><span class="lineIcon"><svg><use href="#wave"/></svg>Agent readback</span><span class="sub">UTC−05:00</span></div>
+   <svg id="audio" aria-hidden="true" viewBox="0 0 410 48" preserveAspectRatio="none"></svg>
+   <p class="quote" id="promise">“You're booked for Tuesday at 9 am.”</p>
+  </div>
+  <div class="stitch" aria-hidden="true"></div>
+  <div class="ledger"><div class="lineIcon"><svg><use href="#day"/></svg>Final calendar <span id="eventBadge">Missing</span></div>
+   <div class="slot"><span>09:00</span><div id="blocks" aria-live="polite"></div></div>
+  </div>
+  <div class="switch" role="group" aria-label="Change the synthetic calendar"><button data-scene="SP-01" aria-pressed="true">Missing</button><button data-scene="SP-06" aria-pressed="false">Duplicate</button><button data-scene="SP-16" aria-pressed="false">Wrong day</button><button data-scene="SP-02" aria-pressed="false">Matched</button></div>
+ </div>
+</section>
+<section class="area"><div class="wrap" id="check">
+ <div class="section-head"><div><span class="over">LOCAL CHECKER</span><h2>Compare two exports</h2></div><button id="formats" class="text">File format &amp; examples</button></div>
+ <p class="intro">Use the same pseudonymous call ID in both files. Choose one booking workflow and wait for calendar sync to finish.</p>
+ <div class="inputs">
+ <div class="inputSet"><label for="calls" class="drop"><svg><use href="#wave"/></svg><span><strong>Call outcomes</strong><small id="callName">Choose a file or drop it here</small></span><span class="browse">Browse</span><input type="file" id="calls" accept=".csv,.json"></label><button class="text" data-example="calls">Get calls.csv</button></div>
+ <div class="inputSet"><label for="events" class="drop"><svg><use href="#day"/></svg><span><strong>Calendar events</strong><small id="eventName">Choose a file or drop it here</small></span><span class="browse">Browse</span><input type="file" id="events" accept=".csv,.json"></label><button class="text" data-example="events">Get calendar.csv</button></div>
+ </div>
+ <div class="runline"><div class="actions"><button id="run" class="main">Run check</button><button id="clear" class="text">Clear data</button></div><span class="limits">CSV up to 5 MiB or configured JSON up to 20 MiB<br>25,000 records per file · No audio or personal details</span></div>
+ <p id="error" role="alert" hidden></p>
+ <div id="report" hidden tabindex="-1" aria-label="Booking review" role="region">
+  <div class="section-head"><div><span class="over" id="runType"></span><h2>Booking review</h2></div>
+   <div class="actions"><button class="small outline" id="save">Export all exceptions</button><button class="small outline" id="print">Print summary</button></div>
+  </div>
+  <div class="summary" id="summary"></div>
+  <p id="explain" class="summaryNote"></p>
+  <div class="result-filter"><label>Show <select id="filter"><option value="">All exceptions</option></select></label><span id="nRows" role="status"></span></div>
+  <div class="reviewhdr"><span>Call row</span><span>Event rows</span><span>Finding</span><span>What to check</span></div>
+  <div id="reviews"></div>
+  <div id="pager" class="between"><button id="prev" class="small outline">Previous</button><span id="pg"></span><button id="next" class="small outline">Next</button></div>
+  <div id="breakdown"></div>
+  <div class="notes"><b>Read this as a review queue.</b> Call and event numbers count data records, starting at 1 after the header. Check the original systems for later reschedules, cancellations or a partial export. A match can include a correctly unbooked call. These results cannot establish a cause or a financial loss.</div>
+  <div class="actions" id="nextStep"><button data-inquiry="audit" class="small outline">Discuss these checks</button><span>Files and results are never attached.</span></div>
+ </div>
+</div></section>
+<section class="wrap section" id="kit">
+ <div class="section-head"><div><span class="over">STAGING KIT</span><h2>40 ways to test a booking</h2></div><button id="kitDownload" class="outline">Download test kit (.zip)</button></div>
+ <p class="intro">Pick a scenario to see what the checker looks for. Each exercise includes two synthetic exports and an expected result.</p>
+ <div class="kitbox">
+ <div class="caseList"><label for="exercise">Scenario</label><select id="exercise"></select><p class="tiny" id="caseType"></p><h3 id="caseTitle"></h3><p id="caseText"></p><div class="actions"><button id="replay" class="small outline">Run this case</button><button id="runall" class="text">Run all 40</button></div></div>
+ <div class="caseView"><div class="between"><span class="tiny">EXPECTED FINDING</span><span id="expect"></span></div><p id="caseExpected"></p><b>Call outcome</b><pre id="snippetOne"></pre><b>Calendar export</b><pre id="snippetTwo"></pre></div>
+ </div>
+</section>
+<section id="services" class="dark"><div class="wrap section">
+ <span class="over">INDEPENDENT REVIEW</span><h2>Test the workflow your team ships.</h2>
+ <p class="intro">Keep customer records on your side. Share the field names, synthetic examples and aggregate counts. We agree on the scope before work begins.</p>
+ <div class="plans">
+  <div><h3>Booking audit</h3><strong>€2,500</strong> <span>once</span><p>One booking workflow, a field mapping, a review of exceptions, a tailored staging checklist and one recheck after your changes.</p><button class="inverted small" data-inquiry="audit">Request audit scope</button></div>
+  <div><h3>Ongoing review</h3><strong>€2,000</strong> <span>per month</span><p>Up to four review cycles each month for that workflow. Track recurring exceptions after releases and receive a monthly change report.</p><button class="inverted small" data-inquiry="monthly">Request monthly scope</button></div>
+ </div>
+ <p class="terms">Indicative B2B fees in euros before applicable taxes. Payment by bank transfer against invoice after written agreement. The monthly service is optional and requires a separate agreement.</p>
+</div></section>
+</main>
+<footer class="wrap between"><span>SlotParity · Adam Zeraiki EI</span><div class="actions"><a href="https://github.com/Azzbee/slotparity" rel="noreferrer">Source &amp; guides</a><a href="https://github.com/Azzbee/slotparity/blob/main/README.fr.md" lang="fr" rel="noreferrer">Guide en français</a><button class="text" id="privacy">Data handling</button></div></footer>
+<dialog id="details" aria-label="SlotParity information"><div class="between"><span class="over">SLOTPARITY</span><button class="close" aria-label="Close dialog"><svg><use href="#close"/></svg></button></div>
+<div id="formatView" hidden>
+<h2>File format</h2><p>Use UTF-8 CSV with these exact headers in order. One call can create at most one intended new appointment. Replace IDs with consistent, opaque tokens. Include a UTC offset or Z in every timestamp.</p>
+<b>Call outcomes</b><pre>call_id,outcome,promised_at
+c001,booked,2027-01-05T09:00:00-05:00
+c002,not_booked,</pre>
+<p>Use booked, not_booked or unknown. A booked call requires the final agreed time. Label it independently of the calendar.</p>
+<b>Calendar events</b><pre>call_id,event_id,status,starts_at
+c001,e001,confirmed,2027-01-05T14:00:00Z</pre>
+<p>Use confirmed, cancelled or tentative and keep one current row per event. Include future bookings connected to these calls. An empty calendar still needs its header.</p>
+<p>For JSON, use configured Vapi or Retell fields and the Google Calendar private call ID. The checker cannot infer a promise from a transcript.</p>
+<a href="https://github.com/Azzbee/slotparity/blob/main/adapters.md" rel="noreferrer">Read the field mapping guide</a>
+</div>
+<div id="privacyView" hidden><h2>Data handling</h2><p>The checker reads your files in memory. It sends no requests, saves no analytics and does not change any calendar. Clear data or close the tab to release your session. Remove downloaded reports separately.</p><p>Use pseudonymous identifiers. Keep names, transcripts, telephone numbers, recordings and credentials out. Review output lists source record numbers. Keep the matching exports secure.</p><p>Links open external sites only when selected. A proposal request opens your email app. Review the content before sending. Only include business details necessary for a quote. Contact Adam Zeraiki EI at adamzeraiki+slotparity@gmail.com to ask about your enquiry or request deletion.</p></div>
+<div id="inquiryView" hidden>
+<h2 id="requestTitle">Request a scope</h2><p id="requestPrice"></p>
+<label for="platform">Scheduling system</label><select id="platform"><option>Google Calendar</option><option>Microsoft Outlook</option><option>Cal.com</option><option>Workshop or dispatch software</option><option>Other calendar</option></select>
+<label for="volume">Monthly booking calls</label><select id="volume"><option>Not sure</option><option>Under 1,000</option><option>1,000 to 10,000</option><option>Over 10,000</option></select>
+<label for="join">Do the records share a call ID?</label><select id="join"><option>Not sure</option><option>Yes</option><option>No</option></select>
+<div class="actions"><a class="btn main" id="compose">Open email draft</a><button class="text" id="copy">Copy request</button></div>
+<div id="copyText" hidden><textarea readonly aria-label="Enquiry text"></textarea></div>
+<p class="notice" role="status" id="copyStatus"></p><p class="terms">To adamzeraiki+slotparity@gmail.com. Review and send in your email app. No files or results are included. Requesting a quote creates no order or subscription.</p>
+</div></dialog>
+<noscript>To run checks, open this file in a browser with JavaScript enabled, or use the Node.js command in the repository.</noscript>
+<script>/*__JS__*/</script>
+</body></html>

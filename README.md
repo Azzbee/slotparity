@@ -1,14 +1,20 @@
-# SlotParity
+# SlotParity · AI booking checks
+
+[Guide en français](README.fr.md)
 
 **Your receptionist said “Tuesday at 10”. What ended up in the calendar?**
 
 Compare independently labelled call outcomes with the calendar after sync. Look for an empty diary, two visits from one retry, or a booking that slipped an hour. Runs on your machine, with no account, API key, audio or network request.
 
+**[Download the offline checker](https://github.com/Azzbee/slotparity/raw/refs/heads/main/SlotParity.html)** · **[See a sample report (PDF)](reports/sample-en.pdf)** · **[Request an audit](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20audit)**
+
+Save `SlotParity.html` and open it in a modern browser. Choose **Try a sample**, then **Recheck with corrected sample**. Three exceptions disappear when you switch to the corrected records. **Run all 40** exercises the staging library. No installation needed.
+
 [Download the 40-case test kit](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/slotparity-40.zip) · [Read the CSV format](engine.md) · [Get the code](https://github.com/Azzbee/slotparity/archive/refs/heads/main.zip)
 
-## Try a five-call example
+## Run the five-call example from a terminal
 
-Download and extract the code. With Node.js 24, open the repository folder in a terminal and run each command separately. The checker has no runtime dependencies.
+Download and extract the code. With Node.js 24.5 or later, open the repository folder in a terminal and run each command separately. The checker has no runtime dependencies.
 
 ```sh
 node src/cli.ts integrations/vapi.json integrations/google.json --review
@@ -23,7 +29,7 @@ The first command deliberately exits with code 1. It produces these three review
 | 3 | 2 and 3 | Duplicate | Did a retry create a second active appointment? |
 | 4 | 4 | Different time | Check the offset and any changes after the call. |
 
-The second file resolves all three discrepancies. The same calls now produce five matches, including a correct non-booking. Exit code 0 means no exceptions. Code 2 means invalid input. The fixtures are demonstrations, not a production error rate.
+The second file resolves all three discrepancies. The same calls now produce five matches, including a correct non-booking. Exit code 0 means no exceptions. Code 2 means invalid input. The fixtures are synthetic and say nothing about production error rates.
 
 ## Test your workflow
 
@@ -35,7 +41,15 @@ Start with one new appointment per call and a stable link between both systems. 
 
 A flag asks for investigation. Later edits, an incomplete export and a slow sync can look like failed bookings. SlotParity cannot establish lost revenue, verify identity, hear a call or change a calendar.
 
+## Monthly reviews
+
+[See a monthly change report (PDF)](reports/monthly.pdf) · [Set up a review](monthly.md)
+
+Run `node src/monthly.ts integrations/monthly-demo.json > monthly-demo.html` to reproduce the synthetic report. It distinguishes new calls from retests and checks coverage against your declared source totals. A repeat check of the same five calls still counts as five calls.
+
 ## Independent review for teams
+
+[See the one-page scope (PDF)](reports/scope-en.pdf) · [Périmètre en français (PDF)](reports/scope-fr.pdf)
 
 For a fixed-scope B2B audit, [email Adam Zeraiki](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20audit). Include only the calendar platform, approximate call volume and whether both exports share a call ID. Keep customer data in your own environment.
 
@@ -43,4 +57,4 @@ The indicative fee is **€2,500** for one booking workflow, the field mapping, 
 
 ## Development
 
-Use Node.js 24 and Bun. Run `bun install --frozen-lockfile`, then `bun run typecheck` and `bun run test`. All fixtures are synthetic. Do not put customer data in issues, pull requests or commits. See the [usage terms](LICENSE).
+Use Node.js 24.5 or later and Bun 1.3.11. Run `bun install --frozen-lockfile`, then `bun run verify` for type checks, lint, unit tests, the offline build and DOM interaction tests. The build produces identical `SlotParity.html` and `dist/index.html` files. All fixtures are synthetic. Do not put customer data in issues, pull requests or commits. See the [usage terms](LICENSE).

@@ -5,7 +5,18 @@ export type LocalExport = { format: "csv" | "json"; text: string };
 export type Summary = Pick<AuditResult, "calls" | "events" | "counts"> & {
   review: number;
 };
-export type Comparison = { summary: Summary; reviewCsv: string };
+export type ReviewEntry = {
+  callRecord: string;
+  eventRecords: string;
+  status: Exclude<keyof Summary["counts"], "matched">;
+  reason: string;
+  next: string;
+};
+export type Comparison = {
+  summary: Summary;
+  reviewCsv: string;
+  entries: ReviewEntry[];
+};
 type Row = Record<string, unknown>;
 type Provider = "vapi" | "retell";
 const OUTCOME = "slotparity_outcome";
@@ -256,7 +267,11 @@ function calendarCsv(text: string): string {
  * each, and their allowed fields contain neither embedded commas nor quotes.
  * Positions identify the source data locally without copying IDs into reports.
  */
-function redactedReview(result: AuditResult, calendar: string): string {
+function redactedReview(
+  result: AuditResult,
+  calendar: string,
+): Pick<Comparison, "reviewCsv" | "entries"> {
+  const entries: ReviewEntry[] = [];
   const positions = new Map<string, number>();
   const lines = calendar.split("\n");
   for (let i = 1; i < lines.length; i++) {
@@ -274,18 +289,21 @@ function redactedReview(result: AuditResult, calendar: string): string {
         invalid("Calendar", "could not resolve a record number.");
       return n;
     });
-    const data = [
-      row.status === "orphan" ? "" : String(i + 1),
-      events.join("|"),
-      row.status,
-      row.reason,
-      row.next,
-    ];
+    const callRecord = row.status === "orphan" ? "" : String(i + 1);
+    const eventRecords = events.join("|");
+    entries.push({
+      callRecord,
+      eventRecords,
+      status: row.status,
+      reason: row.reason,
+      next: row.next,
+    });
+    const data = [callRecord, eventRecords, row.status, row.reason, row.next];
     exportRows.push(
       data.map((field) => '"' + field.replaceAll('"', '""') + '"').join(","),
     );
   }
-  return exportRows.join("\r\n") + "\r\n";
+  return { entries, reviewCsv: exportRows.join("\r\n") + "\r\n" };
 }
 
 export function compareFiles(
@@ -298,6 +316,6 @@ export function compareFiles(
   const { rows, counts, ...rest } = audit(callText, calendarText);
   return {
     summary: { ...rest, counts, review: rows.length - counts.matched },
-    reviewCsv: redactedReview({ rows, counts, ...rest }, calendarText),
+    ...redactedReview({ rows, counts, ...rest }, calendarText),
   };
 }

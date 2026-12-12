@@ -42,7 +42,7 @@ The following two fields are **custom configuration** for your system. Providers
 | `slotparity_outcome`     | String         | `booked` for one firm appointment promise, `not_booked` for no promise, `unknown` when unclear                                                      |
 | `slotparity_promised_at` | String or null | The agreed local date and time with a known UTC offset, such as `2027-01-05T09:00:00-05:00`. Use null or an empty string when no time was promised. |
 
-A booked call requires a timestamp. An ambiguous time or missing timezone needs manual resolution. Use `unknown` with a blank time when the intended instant cannot be determined. Unsupported values, duplicate event IDs and duplicate call IDs stop the entire run. Export objects with unique field names. The JSON reader retains the last occurrence of a repeated object key. The reader does not interpret summaries, recordings, transcripts, success flags or tool responses.
+A booked call requires a timestamp. An ambiguous time or missing timezone needs manual resolution. Use `unknown` with a blank time when the intended instant cannot be determined. Unsupported values, duplicate event IDs and duplicate call IDs stop the entire run. Export objects with unique field names. The JSON reader rejects repeated object keys. The reader does not interpret summaries, recordings, transcripts, success flags or tool responses.
 
 ### Vapi
 
