@@ -1,0 +1,9 @@
+call_id,outcome,promised_at
+QA01,booked,2027-01-06T14:00:00+01:00
+QA02,booked,2027-01-09T11:00:00+01:00
+QA03,not_booked,
+QA04,booked,2027-01-05T09:00:00+01:00
+QA05,not_booked,
+QA06,not_booked,
+QA07,booked,2027-01-07T10:00:00+01:00
+QA08,booked,2027-01-06T14:30:00+01:00

@@ -4,6 +4,10 @@
 
 SlotParity compare les créneaux annoncés au téléphone aux rendez-vous enregistrés après synchronisation. Il repère notamment les réservations absentes, les doublons et les décalages horaires. La comparaison s’exécute sur votre ordinateur, sans compte, clé d’API, enregistrement audio ni connexion réseau.
 
+**[Essayer huit contrôles sans téléchargement](examples/fr.md)** · [English examples](examples/en.md)
+
+Un garage confirme une vidange mercredi à 14 h. L’agenda tarde à répondre et l’agent relance la réservation. [Que reste-t-il dans le planning ?](examples/fr.md#relance)
+
 **[Télécharger l’outil hors ligne (ZIP)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/SlotParity.zip)** · **[Exemple de rapport (PDF)](reports/sample-fr.pdf)** · **[Demander un devis](mailto:adamzeraiki+slotparity@gmail.com?subject=Audit%20SlotParity)**
 
 Décompressez `SlotParity.zip` et ouvrez `SlotParity.html` dans un navigateur récent. Le dossier contient des exemples, cinq PDF et un guide de démarrage en français et en anglais. Dans l’interface en anglais, sélectionnez **Try a sample**, puis **Recheck with corrected sample**. Les trois écarts disparaissent une fois les données corrigées. Pour tester tous les scénarios, choisissez **Run all 40**. Aucune installation requise.

@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests build.ts --max-warnings 0",
     "format": "prettier --write src tests build.ts public/style.css",
-    "verify": "bun run typecheck && bun run lint && bun run test && bun run build && bun run test:ui",
+    "verify": "bun run typecheck && bun run lint && bun run test && bun run build && bun run test:ui && node check/examples.mjs",
     "build": "bun run build.ts",
     "test:ui": "node --test check/ui.mjs"
   },

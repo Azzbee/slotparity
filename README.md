@@ -6,6 +6,10 @@
 
 Compare independently labelled call outcomes with the calendar after sync. Look for an empty diary, two visits from one retry, or a booking that slipped an hour. Runs on your machine, with no account, API key, audio or network request.
 
+**[Try eight booking checks here](examples/en.md)** · [Tests en français](examples/fr.md)
+
+A caller moves a Saturday appointment from 10:30 to 11:00. The confirmation text is correct. [See what the calendar still contains.](examples/en.md#change)
+
 **[Download the offline checker (ZIP)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/SlotParity.zip)** · **[See a sample report (PDF)](reports/sample-en.pdf)** · **[Request an audit](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20audit)**
 
 Extract `SlotParity.zip` and open `SlotParity.html` in a modern browser. The folder includes sample exports, five PDF files and setup instructions in English and French. Choose **Try a sample**, then **Recheck with corrected sample**. Three exceptions disappear when you switch to the corrected records. **Run all 40** exercises the staging library. No installation needed.
