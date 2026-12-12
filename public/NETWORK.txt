@@ -1,0 +1,20 @@
+SlotParity Network   /   Offline workshop checks
+
+EN   Extract this folder. Open SlotParity-Network.html in a modern browser.
+     The example starts with three fictional bookings at the agreed times.
+     Check the wrong branch and the 15-minute overlap. Click Recheck corrected
+     sample. The same promises now match, with a different site on the first
+     event and a different bay on the third. Try importing each included JSON.
+     For one promised visit per call and one exclusive resource per booking.
+     Use only pseudonymous test records. Exclude all personal information.
+     Instructions and limits at https://github.com/Azzbee/slotparity/blob/main/network.md
+
+FR   Décompressez ce dossier. Ouvrez SlotParity-Network.html et choisissez FR.
+     Les trois horaires correspondent. Repérez l’erreur de site et les 15 minutes
+     de chevauchement. Cliquez sur Vérifier l’exemple corrigé. Les mêmes horaires
+     conviennent une fois le site et le poste corrigés. Essayez les deux JSON.
+     Un seul rendez-vous confirmé par appel et un seul véhicule par poste.
+     Utilisez des codes fictifs et excluez toute donnée personnelle.
+     Notice et limites sur https://github.com/Azzbee/slotparity/blob/main/network.fr.md
+
+Adam Zeraiki EI · adamzeraiki+slotparity@gmail.com

@@ -6,11 +6,11 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests build.ts --max-warnings 0",
+    "lint": "eslint src tests build.ts build-network.ts --max-warnings 0",
     "format": "prettier --write src tests build.ts public/style.css",
-    "verify": "bun run typecheck && bun run lint && bun run test && bun run build && bun run test:ui && node check/examples.mjs",
-    "build": "bun run build.ts",
-    "test:ui": "node --test check/ui.mjs"
+    "verify": "bun run typecheck && bun run lint && bun run test && bun run build && bun run test:ui && node check/examples.mjs && node check/branch-chart.mjs && python3 check/pack-network.py --check",
+    "build": "bun run build.ts && bun run build-network.ts",
+    "test:ui": "node --test check/ui.mjs check/network.mjs"
   },
   "devDependencies": {
     "typescript": "6.0.3",

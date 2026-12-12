@@ -16,6 +16,12 @@ Extract `SlotParity.zip` and open `SlotParity.html` in a modern browser. The fol
 
 [Download the 40-case test kit](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/slotparity-40.zip) · [Read the CSV format](engine.md) · [Get the code](https://github.com/Azzbee/slotparity/archive/refs/heads/main.zip)
 
+### Multiple branches or workshop bays?
+
+[See why three correct times can still leave two issues](network.md) · [Download the bilingual branch checker (ZIP)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/SlotParity-Network.zip)
+
+Compare the promised location with the actual workshop and find visits occupying the same exclusive bay. This separate offline app reads one JSON snapshot with branch codes, resource codes and end times. It includes a sample and a corrected export.
+
 ## Run the five-call example from a terminal
 
 Download and extract the code. With Node.js 24.5 or later, open the repository folder in a terminal and run each command separately. The checker has no runtime dependencies.
@@ -63,4 +69,4 @@ The indicative audit fee is **€2,500** for one booking workflow, the field map
 
 ## Development
 
-Use Node.js 24.5 or later and Bun 1.3.11. Run `bun install --frozen-lockfile`, then `bun run verify` for type checks, lint, unit tests, the offline build and DOM interaction tests. The build produces identical `SlotParity.html` and `dist/index.html` files. Run `python3 check/bundle.py` with Python 3.11+ to package the portable ZIP, or add `--check` to validate it without writing. With Chrome installed, `node --test check/chrome.mjs` exercises the release at three viewport widths. All fixtures are synthetic. Do not put customer data in issues, pull requests or commits. See the [usage terms](LICENSE).
+Use Node.js 24.5 or later and Bun 1.3.11. Run `bun install --frozen-lockfile`, then `bun run verify` for type checks, lint, unit tests, the offline build and DOM interaction tests. The build produces identical `SlotParity.html` and `dist/index.html` files. Run `python3 check/bundle.py` with Python 3.11+ to package the portable ZIP, or add `--check` to validate it without writing. For the branch checker, `bun run build-network.ts` rebuilds the HTML, `node check/branch-chart.mjs --write` refreshes the diagrams and `python3 check/pack-network.py` generates its ZIP. With Chrome installed, `node --test check/chrome.mjs check/network-chrome.mjs` exercises both apps at three viewport widths each. All fixtures are synthetic. Do not put customer data in issues, pull requests or commits. See the [usage terms](LICENSE).

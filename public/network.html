@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__JS_HASH__'; style-src 'sha256-__CSS_HASH__'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>SlotParity · Network</title>
+  <style>/*__CSS__*/</style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="brand"><svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true"><path fill="#102c42" d="M1 1h22v8H1zM11 23h22v8H11z"/><path fill="#057767" d="M1 12h32v8H1z"/><path fill="#e2714c" d="M26 1h7v8h-7zM1 23h7v8H1z"/></svg>SlotParity <span>Network</span></div>
+      <div class="tools">
+        <span class="local"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3M12 14v3"/></svg><span data-fr="Hors ligne">Offline</span></span>
+        <div class="language"><button id="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button id="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button></div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to run this local check. Activez JavaScript pour lancer ce contrôle local.</noscript>
+    <div class="intro">
+      <div class="eyebrow" data-fr="Contrôle multi-sites">Multi-site booking check</div>
+      <h1 data-fr="Bon créneau. Bon atelier ?">Right time. Right workshop?</h1>
+      <p data-fr="Comparez le site promis au site réservé et repérez les rendez-vous qui mobilisent le même poste en même temps.">Check where each booking landed and whether two visits need the same bay at the same time.</p>
+    </div>
+    <div class="actions">
+      <input id="snapshot" type="file" accept=".json,application/json" hidden>
+      <button id="open" class="button primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-6M12 15V3m-6 6 6-6 6 6"/></svg><span data-fr="Ouvrir un JSON">Open JSON file</span></button>
+      <button id="sample" class="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z"/></svg><span data-fr="Tester l’exemple">Try sample</span></button>
+      <button id="clear" class="text" data-fr="Effacer">Clear</button>
+    </div>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <section id="report" hidden>
+      <div class="bar">
+        <div class="source"><span class="dot"></span><strong id="origin"></strong><span id="size"></span></div>
+        <span class="pill" id="verdict"></span>
+      </div>
+      <div id="metrics">
+        <div><span data-fr="Horaires respectés">Start times matched</span><strong id="matched"></strong></div>
+        <div><span data-fr="Anomalies de réservation">Booking issues</span><strong id="basic"></strong></div>
+        <div><span data-fr="Mauvais site">Wrong site</span><strong id="wrong"></strong></div>
+        <div><span data-fr="Groupes en conflit">Overlap groups</span><strong id="overlap"></strong></div>
+      </div>
+      <div id="demo">
+        <div class="chart">
+          <div class="chart-head"><h2 data-fr="Planning des ateliers">Workshop schedule</h2><span data-fr="5 janv. 2027 · UTC">05 Jan 2027 · UTC</span></div>
+          <div class="schedule">
+            <div class="scale" aria-hidden="true"><span>09:00</span><span>09:30</span><span>10:00</span><span>10:30</span><span>11:00</span></div>
+            <div class="visit"><b data-fr="Visite 1">Visit 1</b><span id="site1"></span></div>
+            <div class="track one"><span class="slot">09:00</span></div>
+            <div class="visit"><b data-fr="Visite 2">Visit 2</b><span data-fr="Site 1 · Poste 1">Site 1 · Bay 1</span></div>
+            <div class="track two"><span class="slot">10:00</span></div>
+            <div class="visit"><b data-fr="Visite 3">Visit 3</b><span id="site3"></span></div>
+            <div class="track three"><span class="slot">10:15</span></div>
+            <div id="stripe" aria-hidden="true"></div>
+          </div>
+          <div class="legend"><span id="chart-key"></span><span data-fr="Durée de chaque visite · 30 min">Each visit lasts 30 min</span></div>
+        </div>
+        <aside>
+          <h2 id="story"></h2>
+          <div class="note"><b>01</b><p id="note1"></p></div>
+          <div class="note"><b>02</b><p id="note2"></p></div>
+          <button class="button" id="fix"><span data-fr="Vérifier l’exemple corrigé">Recheck corrected sample</span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+          <button class="button" id="reset" data-fr="Revoir le cas initial">Show original sample</button>
+        </aside>
+      </div>
+      <section id="imported" hidden>
+        <h2 data-fr="Lignes à vérifier">Records to review</h2>
+        <p data-fr="Le premier appel et la première entrée d’agenda portent chacun le numéro 1. Une entrée peut figurer dans plusieurs listes.">Call and event records each start at 1 in their own array. A record can appear on more than one list.</p>
+        <ol id="rows"></ol>
+        <p id="remaining"></p>
+      </section>
+      <div class="report-foot">
+        <p data-fr="Seules les réservations confirmées occupent un poste. Vérifiez la capacité et les modifications ultérieures avant toute intervention.">Only confirmed visits occupy a bay. Check actual capacity and later changes before taking action.</p>
+        <button id="save" class="text"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-6M12 3v12m-5-5 5 5 5-5"/></svg><span data-fr="Résultats JSON">Save results</span></button>
+      </div>
+    </section>
+    <details>
+      <summary data-fr="Préparer votre fichier JSON">Prepare your JSON snapshot</summary>
+      <div class="guide">
+        <p data-fr="Travaillez sur une copie locale après synchronisation. Utilisez des codes anonymes. Excluez noms, téléphones, coordonnées, notes et enregistrements. La validation du format ne garantit pas l’anonymat.">Work from a local copy after sync. Replace real identifiers with opaque codes. Exclude names, contact details, notes and recordings. Format checks cannot detect personal data inside a valid code.</p>
+        <p><code>calls</code> <span data-fr="Un appel par réservation promise, attestée indépendamment de l’agenda.">One row per promised appointment, verified independently of the calendar.</span></p>
+        <p><code>events</code> <span data-fr="Une entrée par événement avec le site et le poste réels. Utilisez confirmed, cancelled ou tentative. Un poste est propre à un seul site et ne peut recevoir qu’une visite à la fois.">One current record per event with the actual site and bay. Use confirmed, cancelled or tentative. Each bay belongs to one site and can accommodate one visit at a time.</span></p>
+        <p data-fr="Respectez les champs de l’exemple. Chaque code commence par une lettre latine et contient de 1 à 48 caractères ASCII, lettres, chiffres, tirets ou traits de soulignement. Les identifiants sont sensibles à la casse. Spécifiez le décalage UTC pour chaque horaire. La fin doit suivre le début.">Follow the sample fields exactly. Codes start with a letter and use 1–48 ASCII letters, numbers, underscores or hyphens. Matching is case-sensitive. Supply a UTC offset for each timestamp and a positive duration.</p>
+        <p data-fr="Un seul fichier JSON UTF-8 de 10 Mio maximum. De 1 à 25 000 appels et de 0 à 25 000 entrées. Les visites absentes du fichier ne peuvent pas être contrôlées. Les groupes de conflits incluent les chevauchements en chaîne.">One UTF-8 JSON file up to 10 MiB. Include 1–25,000 calls and 0–25,000 events. Omitted visits cannot be checked. Overlap groups include chains of overlapping appointments.</p>
+        <button class="button" id="download" data-fr="Télécharger le JSON fictif">Download sample JSON</button>
+      </div>
+    </details>
+  </main>
+  <footer class="wrap" data-fr="Les calculs sont effectués dans cet onglet. Aucun envoi, aucune connexion à l’agenda.">Checks run in this tab. No file uploads or calendar connections.</footer>
+  <script>/*__JS__*/</script>
+</body>
+</html>

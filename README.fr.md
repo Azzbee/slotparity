@@ -14,6 +14,12 @@ Décompressez `SlotParity.zip` et ouvrez `SlotParity.html` dans un navigateur r�
 
 [Télécharger les 40 scénarios de test (.zip)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/slotparity-40.zip) · [Télécharger le code (.zip)](https://github.com/Azzbee/slotparity/archive/refs/heads/main.zip) · [English](README.md)
 
+### Plusieurs ateliers ou plusieurs postes ?
+
+[Voir comment trois horaires corrects masquent deux écarts](network.fr.md) · [Télécharger le contrôle multisite (ZIP)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/SlotParity-Network.zip)
+
+Ce second outil bilingue repère une erreur d’atelier ou deux véhicules affectés au même poste en même temps. Le fichier JSON contient les codes des sites et des postes ainsi que les horaires de fin. Les deux exemples fonctionnent hors ligne.
+
 ## Tester cinq appels fictifs dans un terminal
 
 Décompressez l’archive du code. Avec Node.js 24.5 ou une version ultérieure, ouvrez un terminal à la racine du dossier extrait. Exécutez les deux commandes séparément. Aucune autre installation n’est nécessaire pour lancer la comparaison.

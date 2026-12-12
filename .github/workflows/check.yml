@@ -24,8 +24,8 @@ jobs:
       - name: Validate the buyer download
         run: python3 check/bundle.py --check
       - name: Test the published file in Chrome
-        run: node --test check/chrome.mjs
+        run: node --test check/chrome.mjs check/network-chrome.mjs
       - name: Check types, lint, test and build
         run: bun run verify
       - name: Check the release against the source
-        run: git diff --exit-code --quiet -- SlotParity.html
+        run: git diff --exit-code --quiet -- SlotParity.html SlotParity-Network.html

@@ -1,0 +1,48 @@
+{
+  "calls": [
+    {
+      "callId": "c1",
+      "site": "s1",
+      "promisedAt": "2027-01-05T09:00:00Z"
+    },
+    {
+      "callId": "c2",
+      "site": "s1",
+      "promisedAt": "2027-01-05T10:00:00Z"
+    },
+    {
+      "callId": "c3",
+      "site": "s1",
+      "promisedAt": "2027-01-05T10:15:00Z"
+    }
+  ],
+  "events": [
+    {
+      "callId": "c1",
+      "eventId": "e1",
+      "site": "s1",
+      "resource": "bay1",
+      "status": "confirmed",
+      "startsAt": "2027-01-05T09:00:00Z",
+      "endsAt": "2027-01-05T09:30:00Z"
+    },
+    {
+      "callId": "c2",
+      "eventId": "e2",
+      "site": "s1",
+      "resource": "bay1",
+      "status": "confirmed",
+      "startsAt": "2027-01-05T10:00:00Z",
+      "endsAt": "2027-01-05T10:30:00Z"
+    },
+    {
+      "callId": "c3",
+      "eventId": "e3",
+      "site": "s1",
+      "resource": "bay2",
+      "status": "confirmed",
+      "startsAt": "2027-01-05T10:15:00Z",
+      "endsAt": "2027-01-05T10:45:00Z"
+    }
+  ]
+}
