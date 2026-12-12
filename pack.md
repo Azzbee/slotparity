@@ -6,7 +6,7 @@ These are synthetic exercises for a voice receptionist that handles **one intend
 
 1. Open SlotParity. Choose `calls.csv` for calls and `calendar.csv` for calendar events. Keep the spreadsheet closed so it cannot change the timestamps.
 2. Run the comparison. Expect 37 calls, 42 calendar records and 40 findings. Three calendar IDs have no corresponding call.
-3. Export the results. Compare `call_id` and `status` against `expected.csv`, matching by ID. Every target must agree. Row order is irrelevant.
+3. Choose **Export all exceptions**. Expect 30 exception rows. The export uses record numbers to protect customer IDs. Look up each number in `calls.csv` (or the first listed event in `calendar.csv` when the call is absent), starting at 1 after the header. Check its `call_id` and `status` against `expected.csv`. The 10 IDs absent from the exception list must all have status `matched`.
 4. To investigate one exercise, use the two files in its `cases/SP-xx/` folder. SP-31, SP-32 and SP-33 each include a separate matched control call with a `CTRL-` prefix so the calls file is never empty. Exclude these controls when counting target outcomes.
 
 | Expected status | Targets | Review question                                                               |

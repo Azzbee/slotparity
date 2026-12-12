@@ -1,0 +1,34 @@
+SlotParity   /   Voice booking checks
+English · Français
+
+01   Open SlotParity.html after extracting this folder. You can disconnect from the
+     internet first. No accounts or installation are required. The app is in English.
+02   Choose “Try a sample”. Five fictional calls produce three flags. Choose
+     “Recheck with corrected sample” to see all five match.
+03   To try the file picker, pair examples/calls.json with examples/calendar.json.
+     Run again with calendar-corrected.json. The 40-case ZIP is embedded in the
+     app under “Test library”.
+04   Read reports/Audit-EN.pdf and Scope-EN.pdf. Monthly.pdf shows how repeat
+     reviews avoid double counting.
+05   Use one intended new appointment per call and a stable pseudonymous key.
+     Label promises independently of the calendar. No customer data, transcripts,
+     recordings or credentials in files or emails. A flag needs investigation.
+
+FR   Vérification des rendez-vous par agent vocal
+
+01   Décompressez l’archive et ouvrez SlotParity.html. L’application fonctionne
+     en anglais sans connexion, sans compte et sans installation.
+02   Cliquez sur « Try a sample ». Trois écarts apparaissent sur cinq appels fictifs.
+     Cliquez sur « Recheck with corrected sample » pour vérifier les corrections.
+03   Pour essayer vos premiers imports, choisissez examples/calls.json et
+     examples/calendar.json. Recommencez avec calendar-corrected.json.
+     La section « Test library » contient 40 scénarios téléchargeables.
+04   Consultez reports/Audit-FR.pdf et Scope-FR.pdf. Le rapport mensuel en anglais
+     distingue chaque nouvelle période des contrôles sur des appels déjà comptés.
+05   Un seul nouveau rendez-vous possible par appel et un identifiant pseudonyme
+     commun sont nécessaires. Annotez chaque réponse indépendamment de l’agenda.
+     Excluez les données personnelles, transcriptions, enregistrements et secrets
+     de connexion. Chaque écart demande une vérification.
+
+Adam Zeraiki EI · adamzeraiki+slotparity@gmail.com
+https://github.com/Azzbee/slotparity

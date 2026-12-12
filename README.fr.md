@@ -4,9 +4,9 @@
 
 SlotParity compare les créneaux annoncés au téléphone aux rendez-vous enregistrés après synchronisation. Il repère notamment les réservations absentes, les doublons et les décalages horaires. La comparaison s’exécute sur votre ordinateur, sans compte, clé d’API, enregistrement audio ni connexion réseau.
 
-**[Télécharger l’outil hors ligne](https://github.com/Azzbee/slotparity/raw/refs/heads/main/SlotParity.html)** · **[Exemple de rapport (PDF)](reports/sample-fr.pdf)** · **[Demander un devis](mailto:adamzeraiki+slotparity@gmail.com?subject=Audit%20SlotParity)**
+**[Télécharger l’outil hors ligne (ZIP)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/SlotParity.zip)** · **[Exemple de rapport (PDF)](reports/sample-fr.pdf)** · **[Demander un devis](mailto:adamzeraiki+slotparity@gmail.com?subject=Audit%20SlotParity)**
 
-Enregistrez `SlotParity.html` et ouvrez-le dans un navigateur récent. Dans l’interface en anglais, sélectionnez **Try a sample**, puis **Recheck with corrected sample**. Les trois écarts disparaissent une fois les données corrigées. Pour tester tous les scénarios, choisissez **Run all 40**. Aucune installation requise.
+Décompressez `SlotParity.zip` et ouvrez `SlotParity.html` dans un navigateur récent. Le dossier contient des exemples, cinq PDF et un guide de démarrage en français et en anglais. Dans l’interface en anglais, sélectionnez **Try a sample**, puis **Recheck with corrected sample**. Les trois écarts disparaissent une fois les données corrigées. Pour tester tous les scénarios, choisissez **Run all 40**. Aucune installation requise.
 
 [Télécharger les 40 scénarios de test (.zip)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/slotparity-40.zip) · [Télécharger le code (.zip)](https://github.com/Azzbee/slotparity/archive/refs/heads/main.zip) · [English](README.md)
 
@@ -90,6 +90,7 @@ Pour demander un devis professionnel, [écrivez à Adam Zeraiki](mailto:adamzera
 
 | Prestation | Tarif indicatif | Contenu |
 | --- | ---: | --- |
+| [Étude d’un cas](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20etude%20de%20cas) | **190 € HT** | Reproduction d’un cas avec des données fictives au format de vos champs, résultat attendu et un test de validation à exécuter dans votre environnement de test. |
 | Audit ponctuel | **2 500 € HT** | Un parcours de réservation, correspondance des champs, examen des écarts, liste de tests adaptée et un nouveau contrôle après correction. |
 | Suivi mensuel facultatif | **2 000 € HT par mois** | Jusqu’à quatre cycles de vérification du même parcours et un rapport mensuel sur les évolutions constatées. |
 

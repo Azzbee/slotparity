@@ -223,7 +223,11 @@ test("enquiries are nonbinding and only include explicit business selections", a
     assert.doesNotMatch(draft.href, /PRIVATE|a00|e00/);
     assert.match(
       $("requestPrice").textContent,
-      b.dataset.inquiry === "monthly" ? /2,000 monthly/ : /2,500 one-off/,
+      b.dataset.inquiry === "single"
+        ? /190 one-off/
+        : b.dataset.inquiry === "monthly"
+          ? /2,000 monthly/
+          : /2,500 one-off/,
     );
     $("copy").click();
     await flush();

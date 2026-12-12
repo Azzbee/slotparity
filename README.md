@@ -6,9 +6,9 @@
 
 Compare independently labelled call outcomes with the calendar after sync. Look for an empty diary, two visits from one retry, or a booking that slipped an hour. Runs on your machine, with no account, API key, audio or network request.
 
-**[Download the offline checker](https://github.com/Azzbee/slotparity/raw/refs/heads/main/SlotParity.html)** · **[See a sample report (PDF)](reports/sample-en.pdf)** · **[Request an audit](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20audit)**
+**[Download the offline checker (ZIP)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/SlotParity.zip)** · **[See a sample report (PDF)](reports/sample-en.pdf)** · **[Request an audit](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20audit)**
 
-Save `SlotParity.html` and open it in a modern browser. Choose **Try a sample**, then **Recheck with corrected sample**. Three exceptions disappear when you switch to the corrected records. **Run all 40** exercises the staging library. No installation needed.
+Extract `SlotParity.zip` and open `SlotParity.html` in a modern browser. The folder includes sample exports, five PDF files and setup instructions in English and French. Choose **Try a sample**, then **Recheck with corrected sample**. Three exceptions disappear when you switch to the corrected records. **Run all 40** exercises the staging library. No installation needed.
 
 [Download the 40-case test kit](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/slotparity-40.zip) · [Read the CSV format](engine.md) · [Get the code](https://github.com/Azzbee/slotparity/archive/refs/heads/main.zip)
 
@@ -53,8 +53,10 @@ Run `node src/monthly.ts integrations/monthly-demo.json > monthly-demo.html` to 
 
 For a fixed-scope B2B audit, [email Adam Zeraiki](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20audit). Include only the calendar platform, approximate call volume and whether both exports share a call ID. Keep customer data in your own environment.
 
-The indicative fee is **€2,500** for one booking workflow, the field mapping, an exception review, a tailored staging checklist and one recheck. An optional **€2,000 monthly** review covers up to four review cycles on that workflow and a monthly change report. Taxes where applicable are separate. Scope, timing and fees require written agreement before invoicing by bank transfer. No automatic enrolment.
+For one specific failure, [request a single-case review](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20single-case%20review) at an indicative **€190**. Receive a reproduction using fictional records in your field layout, the expected result and one acceptance test. This covers one case. The team runs the test in staging.
+
+The indicative audit fee is **€2,500** for one booking workflow, the field mapping, an exception review, a tailored staging checklist and one recheck. An optional **€2,000 monthly** review covers up to four review cycles on that workflow and a monthly change report. Taxes where applicable are separate. Scope, timing and fees require written agreement before invoicing by bank transfer. No automatic enrolment.
 
 ## Development
 
-Use Node.js 24.5 or later and Bun 1.3.11. Run `bun install --frozen-lockfile`, then `bun run verify` for type checks, lint, unit tests, the offline build and DOM interaction tests. The build produces identical `SlotParity.html` and `dist/index.html` files. All fixtures are synthetic. Do not put customer data in issues, pull requests or commits. See the [usage terms](LICENSE).
+Use Node.js 24.5 or later and Bun 1.3.11. Run `bun install --frozen-lockfile`, then `bun run verify` for type checks, lint, unit tests, the offline build and DOM interaction tests. The build produces identical `SlotParity.html` and `dist/index.html` files. Run `python3 check/bundle.py` with Python 3.11+ to package the portable ZIP, or add `--check` to validate it without writing. With Chrome installed, `node --test check/chrome.mjs` exercises the release at three viewport widths. All fixtures are synthetic. Do not put customer data in issues, pull requests or commits. See the [usage terms](LICENSE).

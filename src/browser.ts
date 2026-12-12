@@ -465,17 +465,35 @@ dialog.addEventListener("click", (e) => {
       dialog.close();
   }
 });
-let recurring = false;
+let service = "audit";
 let request = "";
 function compose() {
   const value = (key: string) => id<HTMLSelectElement>(key).value;
-  const price = recurring ? "€2,000 monthly" : "€2,500 one-off";
-  const type = recurring ? "monthly review" : "booking audit";
-  txt("requestTitle", recurring ? "Monthly review" : "Booking audit");
+  const recurring = service === "monthly";
+  const single = service === "single";
+  const price = single
+    ? "€190 one-off"
+    : recurring
+      ? "€2,000 monthly"
+      : "€2,500 one-off";
+  const type = single
+    ? "single-case review"
+    : recurring
+      ? "monthly review"
+      : "booking audit";
+  txt(
+    "requestTitle",
+    single
+      ? "Single-case review"
+      : recurring
+        ? "Monthly review"
+        : "Booking audit",
+  );
   txt(
     "requestPrice",
     price +
-      " before any applicable tax. Request a written scope and quote for one booking workflow.",
+      " before any applicable tax. Request a written scope and quote for " +
+      (single ? "one test case." : "one booking workflow."),
   );
   const recipient = "adamzeraiki+slotparity@gmail.com";
   const subject = "SlotParity " + type + " enquiry";
@@ -503,7 +521,7 @@ function compose() {
 }
 document.querySelectorAll<HTMLButtonElement>("[data-inquiry]").forEach((b) =>
   b.addEventListener("click", () => {
-    recurring = b.dataset.inquiry === "monthly";
+    service = b.dataset.inquiry ?? "audit";
     compose();
     openView("inquiryView");
   }),
