@@ -22,6 +22,10 @@ Extract `SlotParity.zip` and open `SlotParity.html` in a modern browser. The fol
 
 Compare the promised location with the actual workshop and find visits occupying the same exclusive bay. This separate offline app reads one JSON snapshot with branch codes, resource codes and end times. It includes a sample and a corrected export.
 
+## Replay all 40 synthetic cases
+
+Run `node check/replay.mjs` from the source folder with Node.js 24.5 or later. Each target is checked separately and then in a batch. All 40 expected outcomes include 10 matches and 30 deliberately seeded exceptions. [See the scoring rules and limitations](pack.md). The [custom license](LICENSE) for both the suite and the checker is identified here as `LicenseRef-SlotParity-Internal`.
+
 ## Run the five-call example from a terminal
 
 Download and extract the code. With Node.js 24.5 or later, open the repository folder in a terminal and run each command separately. The checker has no runtime dependencies.

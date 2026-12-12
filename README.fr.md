@@ -20,6 +20,10 @@ Décompressez `SlotParity.zip` et ouvrez `SlotParity.html` dans un navigateur r�
 
 Ce second outil bilingue repère une erreur d’atelier ou deux véhicules affectés au même poste en même temps. Le fichier JSON contient les codes des sites et des postes ainsi que les horaires de fin. Les deux exemples fonctionnent hors ligne.
 
+## Rejouer les 40 scénarios fictifs
+
+Depuis le dossier du code, lancez `node check/replay.mjs` avec Node.js 24.5 ou une version ultérieure. Le script compare le résultat attendu à celui du moteur pour chaque cas, puis pour l’ensemble. Le jeu de test contient 10 cas conformes et 30 écarts volontaires. Il sert à vérifier le moteur. Il ne mesure pas les performances d’un agent en production. [Détail des contrôles](pack.md).
+
 ## Tester cinq appels fictifs dans un terminal
 
 Décompressez l’archive du code. Avec Node.js 24.5 ou une version ultérieure, ouvrez un terminal à la racine du dossier extrait. Exécutez les deux commandes séparément. Aucune autre installation n’est nécessaire pour lancer la comparaison.

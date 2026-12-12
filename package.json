@@ -1,6 +1,6 @@
 {
   "name": "slotparity",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests build.ts build-network.ts --max-warnings 0",
     "format": "prettier --write src tests build.ts public/style.css",
-    "verify": "bun run typecheck && bun run lint && bun run test && bun run build && bun run test:ui && node check/examples.mjs && node check/branch-chart.mjs && python3 check/pack-network.py --check",
+    "verify": "bun run typecheck && bun run lint && bun run test && bun run build && bun run test:ui && node check/examples.mjs && node check/branch-chart.mjs && python3 check/pack-network.py --check && node --test check/verify-replay.mjs",
     "build": "bun run build.ts && bun run build-network.ts",
     "test:ui": "node --test check/ui.mjs check/network.mjs"
   },

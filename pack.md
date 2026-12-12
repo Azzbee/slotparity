@@ -2,6 +2,18 @@
 
 These are synthetic exercises for a voice receptionist that handles **one intended appointment per call**. The labels describe the supplied snapshots. They say nothing about how often these issues occur in production.
 
+## Replay the whole suite in one command
+
+From the repository root with Node.js 24.5 or later, run the following command. No packages, accounts or call data are required.
+
+```sh
+node check/replay.mjs
+```
+
+The runner compares each simulated case with its expected label and then verifies all 40 labels together in the merged calendar. The expected result is 40 reproduced outcomes, including 30 deliberate exceptions and 10 matches. This verifies the checker only. For a machine-readable record use `node check/replay.mjs --json`. A mismatch fails the process. The extra controls in the three orphan cases are excluded from the target count.
+
+The [usage terms](LICENSE) cover the fixtures and runner. The local SPDX identifier `LicenseRef-SlotParity-Internal` refers to those custom terms. They permit internal evaluation and quality assurance, including on commercial projects. See the [separate branch check](network.md) for site and resource conflicts, which are outside the 40 cases.
+
 ## Check the checker
 
 1. Open SlotParity. Choose `calls.csv` for calls and `calendar.csv` for calendar events. Keep the spreadsheet closed so it cannot change the timestamps.
