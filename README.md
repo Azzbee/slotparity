@@ -6,11 +6,15 @@
 
 Compare independently labelled call outcomes with the calendar after sync. Look for an empty diary, two visits from one retry, or a booking that slipped an hour. Runs on your machine, with no account, API key, audio or network request.
 
-**[Try eight booking checks here](examples/en.md)** · [Tests en français](examples/fr.md)
+**[See a sample booking audit](audit.md)** · [Try eight booking checks here](examples/en.md) · [Tests en français](examples/fr.md)
 
-A caller moves a Saturday appointment from 10:30 to 11:00. The confirmation text is correct. [See what the calendar still contains.](examples/en.md#change)
+In the fictional audit, four promised visits produce four confirmed events. The totals look right. One caller has no appointment, another has two and a third is booked an hour late.
 
-**[Download the offline checker (ZIP)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/SlotParity.zip)** · **[See a sample report (PDF)](reports/sample-en.pdf)** · **[Request an audit](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20audit)**
+**For teams deploying a voice agent** · An independent review of one workflow covers field mapping, exception analysis, a staging checklist and one recheck. Indicative fee **€2,500** plus applicable taxes. [Request a written scope](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20workflow%20audit&body=Calendar%20platform%3A%20%0D%0AApproximate%20monthly%20calls%3A%20%0D%0AShared%20opaque%20call%20IDs%20%28yes%2Fno%2Funsure%29%3A%20) or email `adamzeraiki+slotparity@gmail.com` with just your calendar platform, approximate monthly calls and whether both systems share an opaque call ID. No customer data or files. Scope, timing and fees require written agreement before invoicing by bank transfer.
+
+### Run the free check locally
+
+**[Download the offline checker (ZIP)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/SlotParity.zip)** · **[See a sample report (PDF)](reports/sample-en.pdf)**
 
 Extract `SlotParity.zip` and open `SlotParity.html` in a modern browser. The folder includes sample exports, five PDF files and setup instructions in English and French. Choose **Try a sample**, then **Recheck with corrected sample**. Three exceptions disappear when you switch to the corrected records. **Run all 40** exercises the staging library. No installation needed.
 

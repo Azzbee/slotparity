@@ -4,11 +4,15 @@
 
 SlotParity compare les créneaux annoncés au téléphone aux rendez-vous enregistrés après synchronisation. Il repère notamment les réservations absentes, les doublons et les décalages horaires. La comparaison s’exécute sur votre ordinateur, sans compte, clé d’API, enregistrement audio ni connexion réseau.
 
-**[Essayer huit contrôles sans téléchargement](examples/fr.md)** · [English examples](examples/en.md)
+**[Voir un exemple d’audit](audit.fr.md)** · [Essayer huit contrôles sans téléchargement](examples/fr.md) · [English examples](examples/en.md)
 
-Un garage confirme une vidange mercredi à 14 h. L’agenda tarde à répondre et l’agent relance la réservation. [Que reste-t-il dans le planning ?](examples/fr.md#relance)
+Dans cet exemple fictif, l’agent confirme quatre rendez-vous et l’agenda en affiche quatre. Pourtant, il manque une réservation, une autre apparaît en double et une troisième commence une heure trop tard.
 
-**[Télécharger l’outil hors ligne (ZIP)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/SlotParity.zip)** · **[Exemple de rapport (PDF)](reports/sample-fr.pdf)** · **[Demander un devis](mailto:adamzeraiki+slotparity@gmail.com?subject=Audit%20SlotParity)**
+**Vous déployez un agent vocal ?** L’audit indépendant d’un parcours comprend la correspondance des champs, l’analyse des écarts, une liste de tests en préproduction et un nouveau contrôle après correction. Tarif indicatif de **2 500 € HT**. [Demander un devis](mailto:adamzeraiki+slotparity@gmail.com?subject=SlotParity%20audit%20de%20r%C3%A9servation&body=Plateforme%20d%27agenda%20%3A%20%0D%0AVolume%20mensuel%20approximatif%20d%27appels%20%3A%20%0D%0AIdentifiant%20opaque%20commun%20%28oui%2Fnon%2Finconnu%29%20%3A%20) ou écrire à `adamzeraiki+slotparity@gmail.com`. Indiquez uniquement la plateforme d’agenda, le volume mensuel approximatif d’appels et si les deux systèmes partagent un identifiant d’appel opaque. Aucune donnée client ni pièce jointe. Le périmètre, le calendrier et le tarif doivent être validés par écrit avant facturation et règlement par virement.
+
+### Lancer le contrôle gratuit en local
+
+**[Télécharger l’outil hors ligne (ZIP)](https://github.com/Azzbee/slotparity/raw/refs/heads/main/public/pack/SlotParity.zip)** · **[Exemple de rapport (PDF)](reports/sample-fr.pdf)**
 
 Décompressez `SlotParity.zip` et ouvrez `SlotParity.html` dans un navigateur récent. Le dossier contient des exemples, cinq PDF et un guide de démarrage en français et en anglais. Dans l’interface en anglais, sélectionnez **Try a sample**, puis **Recheck with corrected sample**. Les trois écarts disparaissent une fois les données corrigées. Pour tester tous les scénarios, choisissez **Run all 40**. Aucune installation requise.
 
